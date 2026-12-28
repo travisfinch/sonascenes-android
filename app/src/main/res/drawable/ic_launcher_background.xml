@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep cosmic midnight to twilight teal gradient backdrop -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="0"
+                android:endX="54"
+                android:endY="108"
+                android:type="linear">
+                <item android:color="#080F24" android:offset="0.0" />
+                <item android:color="#122447" android:offset="0.52" />
+                <item android:color="#173854" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Soft atmospheric twilight aura behind the central portal -->
+    <path android:pathData="M54,8 A46,46 0 1,1 53.99,8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="46"
+                android:type="radial">
+                <item android:color="#404AC2D8" android:offset="0.0" />
+                <item android:color="#1832688A" android:offset="0.6" />
+                <item android:color="#00080F24" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
