@@ -1751,68 +1751,81 @@ private fun DrawScope.drawWaterfallVisual(
         }
     }
 
-    // Helper: layered 5-petal tropical crimson hibiscus blossom with warm gold pollen center
-    fun drawTropicalBlossom(
-        cx: Float,
-        cy: Float,
-        radius: Float,
-        rotationRad: Float,
-        alpha: Float = 0.94f
+    // Helper: painterly wine-crimson rainforest bud silhouette (3 tapered cupped petals anchored by a dark emerald calyx)
+    fun drawRainforestBud(
+        baseX: Float,
+        baseY: Float,
+        length: Float,
+        dirAngleRad: Float,
+        alpha: Float = 0.84f
     ) {
-        // Soft warm crimson halo so blossoms sit naturally in the dark emerald foliage
+        val dirX = cos(dirAngleRad.toDouble()).toFloat()
+        val dirY = sin(dirAngleRad.toDouble()).toFloat()
+        val midX = baseX + dirX * length * 0.55f
+        val midY = baseY + dirY * length * 0.55f
+
+        // Very subtle shadowed crimson atmospheric wash so the bud melts into the humid canyon mist
         drawGlowingOrb(
-            center = Offset(cx, cy),
-            radius = radius * 2.15f,
-            color = Color(0xFFD92B3A),
-            alpha = 0.16f * alpha
+            center = Offset(midX, midY),
+            radius = length * 1.45f,
+            color = Color(0xFF9E182B),
+            alpha = 0.10f * alpha
         )
-        // 5 overlapping rounded petals with crimson base and sunlit scarlet-coral tips
-        for (p in 0 until 5) {
-            val angle = rotationRad + p * (2f * PI.toFloat() / 5f)
-            val cosA = cos(angle.toDouble()).toFloat()
-            val sinA = sin(angle.toDouble()).toFloat()
-            val petalCx = cx + cosA * radius * 0.56f
-            val petalCy = cy + sinA * radius * 0.56f
-            val petalR = radius * 0.52f
-            drawCircle(
-                brush = Brush.radialGradient(
+
+        // 3 overlapping tapered lanceolate petals fanning gently from the stem base
+        val petalOffsets = floatArrayOf(-0.34f, 0.34f, 0f)
+        val petalScales = floatArrayOf(0.84f, 0.82f, 1.0f)
+        val petalAlphas = floatArrayOf(0.76f, 0.78f, 0.90f)
+        for (p in 0 until 3) {
+            val a = dirAngleRad + petalOffsets[p]
+            val pLen = length * petalScales[p]
+            val pWidth = pLen * (if (p == 2) 0.30f else 0.25f)
+            val ux = cos(a.toDouble()).toFloat()
+            val uy = sin(a.toDouble()).toFloat()
+            val nx = -uy
+            val ny = ux
+            val tipX = baseX + ux * pLen
+            val tipY = baseY + uy * pLen
+            val bellyX = baseX + ux * pLen * 0.44f
+            val bellyY = baseY + uy * pLen * 0.44f
+
+            val petalPath = Path().apply {
+                moveTo(baseX, baseY)
+                quadraticTo(bellyX + nx * pWidth, bellyY + ny * pWidth, tipX, tipY)
+                quadraticTo(bellyX - nx * pWidth, bellyY - ny * pWidth, baseX, baseY)
+                close()
+            }
+            val pAlpha = alpha * petalAlphas[p]
+            drawPath(
+                path = petalPath,
+                brush = Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFFFF5A5F).copy(alpha = 0.94f * alpha),
-                        Color(0xFFD62235).copy(alpha = 0.92f * alpha),
-                        Color(0xFF8C1423).copy(alpha = 0.85f * alpha)
+                        Color(0xFF470B17).copy(alpha = 0.92f * pAlpha),
+                        Color(0xFF9E1A30).copy(alpha = 0.88f * pAlpha),
+                        Color(0xFFD64556).copy(alpha = 0.82f * pAlpha)
                     ),
-                    center = Offset(petalCx + cosA * petalR * 0.22f, petalCy + sinA * petalR * 0.22f),
-                    radius = petalR * 1.25f
-                ),
-                radius = petalR,
-                center = Offset(petalCx, petalCy)
-            )
-        }
-        // Deep ruby inner throat & warm golden stamen cluster (harmonizes with gold dragonflies)
-        drawCircle(
-            color = Color(0xFF6E0E1B).copy(alpha = 0.78f * alpha),
-            radius = radius * 0.28f,
-            center = Offset(cx, cy)
-        )
-        drawCircle(
-            color = Color(0xFFFFDF78).copy(alpha = 0.95f * alpha),
-            radius = radius * 0.17f,
-            center = Offset(cx, cy)
-        )
-        for (dot in 0 until 3) {
-            val a = rotationRad + 0.5f + dot * 2.094f
-            drawCircle(
-                color = Color(0xFFFFF3B8).copy(alpha = 0.88f * alpha),
-                radius = (radius * 0.065f).coerceAtLeast(1.1f),
-                center = Offset(
-                    cx + cos(a.toDouble()).toFloat() * radius * 0.23f,
-                    cy + sin(a.toDouble()).toFloat() * radius * 0.23f
+                    start = Offset(baseX, baseY),
+                    end = Offset(tipX, tipY)
                 )
             )
         }
+
+        // Small shadowed emerald calyx anchoring the bud organically to its vine or fern stem
+        val calyxTipX = baseX + dirX * length * 0.24f
+        val calyxTipY = baseY + dirY * length * 0.24f
+        val cnx = -dirY * length * 0.14f
+        val cny = dirX * length * 0.14f
+        val calyxPath = Path().apply {
+            moveTo(baseX - dirX * length * 0.08f, baseY - dirY * length * 0.08f)
+            lineTo(calyxTipX + cnx, calyxTipY + cny)
+            lineTo(baseX + dirX * length * 0.15f, baseY + dirY * length * 0.15f)
+            lineTo(calyxTipX - cnx, calyxTipY - cny)
+            close()
+        }
+        drawPath(calyxPath, Color(0xFF1A4F3B).copy(alpha = 0.90f * alpha))
     }
 
-    val blossomBaseR = w.coerceAtMost(h) * 0.0145f
+    val budBaseLen = w.coerceAtMost(h) * 0.026f
 
     // Swaying hanging rainforest vines draped down the misty canyon walls
     val vineAnchors = listOf(
@@ -1863,17 +1876,24 @@ private fun DrawScope.drawWaterfallVisual(
                 )
             }
         }
-        // Tropical crimson blossoms swaying gently along the outer hanging vines
+        // Subtle drooping wine-crimson rainforest buds swaying naturally along the outer vines
         if (idx == 0 || idx == 3) {
-            val u = if (idx == 0) 0.58f else 0.52f
-            val bx = vx + sway * u * u + (if (idx == 0) -3f else 3f)
-            val by = vy + vLen * u
-            drawTropicalBlossom(
-                cx = bx,
-                cy = by,
-                radius = blossomBaseR * 0.82f,
-                rotationRad = idx * 0.9f + sway * 0.015f,
-                alpha = 0.92f
+            val u1 = if (idx == 0) 0.56f else 0.50f
+            val u2 = if (idx == 0) 0.80f else 0.74f
+            val sideSign = if (idx == 0) -1f else 1f
+            drawRainforestBud(
+                baseX = vx + sway * u1 * u1,
+                baseY = vy + vLen * u1,
+                length = budBaseLen * 0.84f,
+                dirAngleRad = (PI.toFloat() * 0.5f) + sideSign * 0.34f - sway * 0.012f,
+                alpha = 0.80f
+            )
+            drawRainforestBud(
+                baseX = vx + sway * u2 * u2,
+                baseY = vy + vLen * u2,
+                length = budBaseLen * 0.64f,
+                dirAngleRad = (PI.toFloat() * 0.5f) - sideSign * 0.26f - sway * 0.014f,
+                alpha = 0.74f
             )
         }
     }
@@ -1886,11 +1906,11 @@ private fun DrawScope.drawWaterfallVisual(
     drawFernFrond(w * 0.76f, h * 0.13f, -1f, w * 0.11f, h * 0.045f, fernSwayR, Color(0xFF2E8560).copy(alpha = 0.85f))
     drawFernFrond(w * 0.88f, h * 0.09f, -1f, w * 0.10f, h * 0.040f, fernSwayR * 0.8f, Color(0xFF3E9E72).copy(alpha = 0.78f))
 
-    // Crimson tropical blooms nestled into the upper mossy canyon shoulders
-    drawTropicalBlossom(w * 0.145f + fernSwayL * 0.22f, h * 0.112f, blossomBaseR * 0.90f, 0.35f)
-    drawTropicalBlossom(w * 0.260f + fernSwayL * 0.26f, h * 0.150f, blossomBaseR * 0.96f, 1.15f)
-    drawTropicalBlossom(w * 0.742f + fernSwayR * 0.26f, h * 0.152f, blossomBaseR * 0.94f, 0.75f)
-    drawTropicalBlossom(w * 0.862f + fernSwayR * 0.20f, h * 0.104f, blossomBaseR * 0.86f, 1.85f)
+    // Shadowed wine-crimson buds tucked directly into the upper fern roots
+    drawRainforestBud(w * 0.236f, h * 0.134f, budBaseLen * 0.90f, -0.45f + fernSwayL * 0.008f, alpha = 0.78f)
+    drawRainforestBud(w * 0.122f, h * 0.102f, budBaseLen * 0.78f, -0.62f + fernSwayL * 0.007f, alpha = 0.74f)
+    drawRainforestBud(w * 0.764f, h * 0.134f, budBaseLen * 0.88f, PI.toFloat() + 0.45f + fernSwayR * 0.008f, alpha = 0.78f)
+    drawRainforestBud(w * 0.878f, h * 0.094f, budBaseLen * 0.76f, PI.toFloat() + 0.62f + fernSwayR * 0.007f, alpha = 0.74f)
 
     // Delicate mossy rim highlights hugging the exact inner cliff contours
     val leftRim = Path().apply {
@@ -1956,11 +1976,11 @@ private fun DrawScope.drawWaterfallVisual(
     drawFernFrond(w * 0.02f, poolTopY + h * 0.02f, 1f, w * 0.11f, h * 0.048f, fernSwayL * 0.9f, Color(0xFF2A7D59).copy(alpha = 0.86f))
     drawFernFrond(w * 0.98f, poolTopY + h * 0.02f, -1f, w * 0.11f, h * 0.048f, fernSwayR * 0.9f, Color(0xFF2A7D59).copy(alpha = 0.86f))
 
-    // Foreground red hibiscus blooms tucked into both lower fern banks
-    drawTropicalBlossom(w * 0.072f + fernSwayL * 0.25f, poolTopY + h * 0.012f, blossomBaseR * 1.12f, 0.20f)
-    drawTropicalBlossom(w * 0.122f + fernSwayL * 0.18f, poolTopY + h * 0.046f, blossomBaseR * 0.78f, 1.45f)
-    drawTropicalBlossom(w * 0.928f + fernSwayR * 0.25f, poolTopY + h * 0.010f, blossomBaseR * 1.10f, 0.95f)
-    drawTropicalBlossom(w * 0.878f + fernSwayR * 0.18f, poolTopY + h * 0.044f, blossomBaseR * 0.76f, 2.15f)
+    // Foreground painterly crimson buds rising subtly from both lower fern banks
+    drawRainforestBud(w * 0.042f, poolTopY + h * 0.024f, budBaseLen * 1.15f, -0.52f + fernSwayL * 0.010f, alpha = 0.84f)
+    drawRainforestBud(w * 0.082f, poolTopY + h * 0.046f, budBaseLen * 0.82f, -0.24f + fernSwayL * 0.008f, alpha = 0.76f)
+    drawRainforestBud(w * 0.958f, poolTopY + h * 0.024f, budBaseLen * 1.12f, PI.toFloat() + 0.52f + fernSwayR * 0.010f, alpha = 0.84f)
+    drawRainforestBud(w * 0.918f, poolTopY + h * 0.046f, budBaseLen * 0.80f, PI.toFloat() + 0.24f + fernSwayR * 0.008f, alpha = 0.76f)
 
     // 6. Expanding elliptical splash ripples radiating outward across the jade basin
     for (ring in 0..4) {

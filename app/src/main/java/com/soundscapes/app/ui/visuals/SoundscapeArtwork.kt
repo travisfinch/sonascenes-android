@@ -594,35 +594,6 @@ fun SoundscapeCardArtwork(
                     cap = StrokeCap.Round
                 )
 
-                // Tropical crimson hibiscus blossom accents on mossy crowns & lower flanks
-                val cardBlossoms = listOf(
-                    Triple(0.16f, 0.135f, 0.024f),
-                    Triple(0.84f, 0.125f, 0.024f),
-                    Triple(0.11f, 0.73f, 0.028f),
-                    Triple(0.89f, 0.72f, 0.028f)
-                )
-                for ((bxFrac, byFrac, brFrac) in cardBlossoms) {
-                    val bx = w * bxFrac
-                    val by = h * byFrac
-                    val br = w.coerceAtMost(h) * brFrac
-                    for (p in 0 until 5) {
-                        val a = p * (2.0 * Math.PI / 5.0)
-                        drawCircle(
-                            color = Color(0xFFE53945).copy(alpha = 0.92f),
-                            radius = br * 0.56f,
-                            center = Offset(
-                                bx + kotlin.math.cos(a).toFloat() * br * 0.52f,
-                                by + kotlin.math.sin(a).toFloat() * br * 0.52f
-                            )
-                        )
-                    }
-                    drawCircle(
-                        color = Color(0xFFFFDF78).copy(alpha = 0.95f),
-                        radius = br * 0.24f,
-                        center = Offset(bx, by)
-                    )
-                }
-
                 // Plunge-pool mist glow & wet shoreline boulders
                 drawCircle(
                     brush = Brush.radialGradient(
