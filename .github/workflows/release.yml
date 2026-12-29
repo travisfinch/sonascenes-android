@@ -83,8 +83,10 @@ jobs:
           test -f "$APK_SRC"
           test -f "$AAB_SRC"
 
-          # Verify AAB JAR signature (required by Google Play)
-          jarsigner -verify -strict "$AAB_SRC"
+          # Verify AAB JAR signature (self-signed Android keystores are expected, so avoid -strict PKIX errors)
+          JARSIGNER_OUT=$(jarsigner -verify "$AAB_SRC")
+          echo "$JARSIGNER_OUT"
+          echo "$JARSIGNER_OUT" | grep -q "^jar verified"
 
           # Verify APK v2/v3 signature via apksigner if available
           APKSIGNER=$(ls -1 "${ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n1 || true)
