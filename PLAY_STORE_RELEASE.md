@@ -81,8 +81,8 @@ Once the repository is public on GitHub, you can link directly to your Privacy P
   - 100% offline, zero ads, zero subscriptions, zero data collection
 
 ### Required Graphics
-- **App Icon:** `512 × 512` PNG (32-bit)
-- **Feature Graphic:** `1024 × 500` PNG/JPEG
+- **App Icon:** `512 × 512` PNG (32-bit) — ready at `store-assets/icon-512x512.png`
+- **Feature Graphic:** `1024 × 500` PNG (24-bit RGB) — ready at `store-assets/feature-graphic-1024x500.png`
 - **Screenshots:** At least 2 phone screenshots + landscape 10-inch / 7-inch tablet screenshots (Showcase the 4×3 Gallery, Fireplace, Aurora Lullaby, Ocean bioluminescent touch, Waterfall gold dragonflies, and Ambient Clock)
 
 ---
