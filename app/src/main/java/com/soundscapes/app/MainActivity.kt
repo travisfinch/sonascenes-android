@@ -1,6 +1,7 @@
 package com.soundscapes.app
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -26,8 +27,9 @@ import com.soundscapes.app.viewmodel.AppScreen
 import com.soundscapes.app.viewmodel.SoundscapesViewModel
 
 /**
- * Edge-to-edge tablet Activity for Soundscapes.
+ * Edge-to-edge tablet Activity for SonaScenes.
  * Manages immersive system bar hiding in full-screen visual mode,
+ * automatic Android App Pinning (kiosk lock) while Kid-Safe Touch Mode is active,
  * keeps the tablet screen awake when requested, and handles Android 13+ notification permission.
  */
 class MainActivity : ComponentActivity() {
@@ -54,24 +56,32 @@ class MainActivity : ComponentActivity() {
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this)
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val shouldPinScreen = uiState.screen == AppScreen.PLAYER && uiState.touchPlayMode
 
             // Dynamically keep tablet awake and hide system chrome in full-screen immersive player
-            LaunchedEffect(uiState.screen, uiState.keepScreenOn, uiState.isPlaying) {
-                val shouldKeepAwake = uiState.keepScreenOn &&
-                    (uiState.screen == AppScreen.PLAYER || uiState.isPlaying)
+            LaunchedEffect(uiState.screen, uiState.keepScreenOn, uiState.isPlaying, uiState.touchPlayMode) {
+                val shouldKeepAwake = uiState.touchPlayMode ||
+                    (uiState.keepScreenOn && (uiState.screen == AppScreen.PLAYER || uiState.isPlaying))
                 if (shouldKeepAwake) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 }
 
-                val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-                insetsController.systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                if (uiState.screen == AppScreen.PLAYER) {
-                    insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                updateSystemBars(immersive = uiState.screen == AppScreen.PLAYER)
+            }
+
+            // Automatically enter/exit Android App Pinning (kiosk lock) with Touch Mode
+            // so toddlers cannot accidentally swipe Home, switch apps, or pull down notifications.
+            LaunchedEffect(shouldPinScreen) {
+                if (shouldPinScreen) {
+                    if (!isInLockTaskMode()) {
+                        runCatching { startLockTask() }
+                    }
                 } else {
-                    insetsController.show(WindowInsetsCompat.Type.systemBars())
+                    if (isInLockTaskMode()) {
+                        runCatching { stopLockTask() }
+                    }
                 }
             }
 
@@ -82,6 +92,30 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            // Re-hide system bars after dismissing system dialogs (e.g., Android's "Pin this app?" prompt)
+            updateSystemBars(immersive = viewModel.uiState.value.screen == AppScreen.PLAYER)
+        }
+    }
+
+    private fun updateSystemBars(immersive: Boolean) {
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        insetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (immersive) {
+            insetsController.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            insetsController.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private fun isInLockTaskMode(): Boolean {
+        val activityManager = getSystemService(ActivityManager::class.java) ?: return false
+        return activityManager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
     }
 
     private fun requestNotificationPermissionIfNeeded() {

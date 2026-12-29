@@ -25,7 +25,7 @@ Every single sound and visual in the app is **100% procedurally generated in rea
   11. **Dark Noise** — Obsidian-plum cosmic eclipse & nebula filaments; deep brownian stillness.
   12. **Resonance** — Breathing concentric harmonic rings; D-major-9th singing-bowl drone and struck chimes.
 - **Two-Sound Blending** — Layer any second soundscape over your primary scene with a live mix slider and harmonized visual aura.
-- **Kid-Safe Interactive Touch Mode** — One-tap top-bar toggle locks the scene (disabling swipe, Back gestures, and Auto-Switch), hides the HUD, and turns every tap or multi-finger drag into instant bespoke visual + stereo acoustic reactions (rising embers, double-forked lightning, gliding seabirds & bioluminescent tide ribbons, gold dragonflies with glitter mist trails, in-key celesta/synth notes, and more). Hold the top-right corner pill for ~1 second to unlock.
+- **Kid-Safe Interactive Touch Mode** — One-tap top-bar toggle locks the scene (disabling swipe, Back gestures, and Auto-Switch), engages Android App Pinning to prevent accidental Home/app-switching swipes, hides the HUD, and turns every tap or multi-finger drag into instant bespoke visual + stereo acoustic reactions (rising embers, double-forked lightning, gliding seabirds & bioluminescent tide ribbons, gold dragonflies with glitter mist trails, in-key celesta/synth notes, and more). Hold the top-right corner pill for ~1 second to unlock and unpin.
 - **Auto-Switch Scene & Sleep Timer** — Unified smooth `5 min – 2 hr` sliders, `9 Scenic` vs `All 12` and `In Order` vs `Shuffle` modes, live countdown indicators across the player, gallery, and settings, and a gentle 15-second sleep fade-out.
 - **Scene-Adaptive Ambient Clock & Nightstand Mode** — Automatically switches between dark and light ink with soft contrast shadows depending on scene brightness, plus optional display dimming and keep-awake.
 - **Background Playback & Rich Media Pill** — Android foreground `MediaSessionCompat` service with dynamically rendered `256×256` per-scene artwork bitmaps, hardware media controls, audio-focus ducking, and clean shutdown when swiped away from Recents.
@@ -52,7 +52,7 @@ Every single sound and visual in the app is **100% procedurally generated in rea
 ```text
 app/src/
 ├── main/java/com/soundscapes/app/
-│   ├── MainActivity.kt                      # Edge-to-edge Activity host & keep-screen-on window flag
+│   ├── MainActivity.kt                      # Edge-to-edge Activity host, App Pinning & keep-screen-on window flag
 │   ├── model/
 │   │   └── Soundscape.kt                    # Canonical enum of all 12 scenes, palettes & metadata
 │   ├── audio/
