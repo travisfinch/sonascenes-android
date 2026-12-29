@@ -32,7 +32,9 @@ keyPassword=YOUR_KEY_PASSWORD
 
 ## 2. Build the Signed Release App Bundle (`.aab`)
 
-Google Play requires an **Android App Bundle (`.aab`)** with `targetSdk = 36` (already configured in `app/build.gradle.kts`, along with R8 code & resource shrinking):
+Google Play requires an **Android App Bundle (`.aab`)** with `targetSdk = 36` (already configured in `app/build.gradle.kts`, along with R8 code & resource shrinking).
+
+### Option A: Local Build (MacBook / Desktop)
 
 ```bash
 ./gradlew testDebugUnitTest bundleRelease
@@ -43,7 +45,23 @@ Upload the generated file at:
 app/build/outputs/bundle/release/app-release.aab
 ```
 
-Enable **Play App Signing** in Google Play Console when prompted—Google manages the final distribution key while your local `.jks` acts as the upload key.
+### Option B: Cloud Build via GitHub Actions (Works from an Android Tablet)
+
+The manual workflow at `.github/workflows/release.yml` builds, tests, and signs both `.apk` and `.aab` on GitHub's Linux runners using a protected `release` environment:
+
+1. In GitHub, open **Settings → Environments → New environment** and name it **`release`**.
+2. Enable **Required reviewers** and add yourself, and set **Deployment branches and tags** to **Selected branches → `main`**.
+3. Encode your keystore as single-line Base64:
+   - **macOS:** `base64 -i sonascenes-upload.jks | tr -d '\n' | pbcopy`
+   - **Linux / Termux:** `base64 -w0 sonascenes-upload.jks`
+4. Add these 4 **Environment secrets** inside **`release`**:
+   - `RELEASE_KEYSTORE_BASE64` — the Base64 string above
+   - `RELEASE_STORE_PASSWORD`
+   - `RELEASE_KEY_ALIAS` — e.g. `sonascenes`
+   - `RELEASE_KEY_PASSWORD`
+5. Go to **Actions → Build & Sign Release → Run workflow**, approve the `release` deployment prompt, and download the signed `SonaScenes-v<version>.aab` (for Play Console) and `SonaScenes-v<version>.apk` from the run's **Artifacts** (or check **Publish signed APK to GitHub Releases** to publish the APK publicly).
+
+Enable **Play App Signing** in Google Play Console when prompted—Google manages the final distribution key while your `.jks` acts as the upload key.
 
 ---
 

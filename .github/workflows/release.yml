@@ -1,0 +1,140 @@
+name: Build & Sign Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_github_release:
+        description: "Publish signed APK to GitHub Releases"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Optional Git tag (defaults to v<versionName> from app/build.gradle.kts)"
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test, Build & Sign Release
+    runs-on: ubuntu-latest
+    environment: release
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve app version
+        id: version
+        run: |
+          VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n1)
+          if [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not read versionName from app/build.gradle.kts"
+            exit 1
+          fi
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="v${VERSION_NAME}"
+          fi
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved version=${VERSION_NAME}, tag=${TAG}"
+
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Missing one or more required secrets in the 'release' environment (RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD)."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n' | base64 --decode > "${{ runner.temp }}/sonascenes-upload.jks"
+          chmod 600 "${{ runner.temp }}/sonascenes-upload.jks"
+
+      - name: Run unit tests & build signed APK and AAB
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/sonascenes-upload.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleRelease bundleRelease --no-daemon
+
+      - name: Verify release signatures & stage outputs
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          AAB_SRC="app/build/outputs/bundle/release/app-release.aab"
+
+          test -f "$APK_SRC"
+          test -f "$AAB_SRC"
+
+          # Verify AAB JAR signature (required by Google Play)
+          jarsigner -verify -strict "$AAB_SRC"
+
+          # Verify APK v2/v3 signature via apksigner if available
+          APKSIGNER=$(ls -1 "${ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_SRC"
+          fi
+
+          mkdir -p dist
+          cp "$APK_SRC" "dist/SonaScenes-${TAG}.apk"
+          cp "$AAB_SRC" "dist/SonaScenes-${TAG}.aab"
+          (cd dist && sha256sum "SonaScenes-${TAG}.apk" "SonaScenes-${TAG}.aab" > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload signed APK & AAB workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SonaScenes-${{ steps.version.outputs.tag }}
+          path: |
+            dist/SonaScenes-${{ steps.version.outputs.tag }}.apk
+            dist/SonaScenes-${{ steps.version.outputs.tag }}.aab
+            dist/SHA256SUMS.txt
+          retention-days: 30
+
+      - name: Publish GitHub Release (APK)
+        if: ${{ inputs.publish_github_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          (cd dist && sha256sum "SonaScenes-${TAG}.apk" > SHA256SUMS-APK.txt)
+          NOTES="SonaScenes ${TAG} — signed release APK for Android tablets and phones.
+
+          > **Note:** If you later switch from this GitHub APK to the Google Play Store build, uninstall the GitHub APK first (Google Play re-signs store builds with its own Play App Signing key).
+
+          ### Checksum (SHA-256)
+          \`\`\`
+          $(cat dist/SHA256SUMS-APK.txt)
+          \`\`\`"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "dist/SonaScenes-${TAG}.apk" "dist/SHA256SUMS-APK.txt" --clobber
+          else
+            gh release create "$TAG" \
+              "dist/SonaScenes-${TAG}.apk" \
+              "dist/SHA256SUMS-APK.txt" \
+              --target "$GITHUB_SHA" \
+              --title "SonaScenes ${TAG}" \
+              --notes "$NOTES"
+          fi
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/sonascenes-upload.jks"
