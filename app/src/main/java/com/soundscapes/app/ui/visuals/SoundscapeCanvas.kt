@@ -1751,6 +1751,69 @@ private fun DrawScope.drawWaterfallVisual(
         }
     }
 
+    // Helper: layered 5-petal tropical crimson hibiscus blossom with warm gold pollen center
+    fun drawTropicalBlossom(
+        cx: Float,
+        cy: Float,
+        radius: Float,
+        rotationRad: Float,
+        alpha: Float = 0.94f
+    ) {
+        // Soft warm crimson halo so blossoms sit naturally in the dark emerald foliage
+        drawGlowingOrb(
+            center = Offset(cx, cy),
+            radius = radius * 2.15f,
+            color = Color(0xFFD92B3A),
+            alpha = 0.16f * alpha
+        )
+        // 5 overlapping rounded petals with crimson base and sunlit scarlet-coral tips
+        for (p in 0 until 5) {
+            val angle = rotationRad + p * (2f * PI.toFloat() / 5f)
+            val cosA = cos(angle.toDouble()).toFloat()
+            val sinA = sin(angle.toDouble()).toFloat()
+            val petalCx = cx + cosA * radius * 0.56f
+            val petalCy = cy + sinA * radius * 0.56f
+            val petalR = radius * 0.52f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFF5A5F).copy(alpha = 0.94f * alpha),
+                        Color(0xFFD62235).copy(alpha = 0.92f * alpha),
+                        Color(0xFF8C1423).copy(alpha = 0.85f * alpha)
+                    ),
+                    center = Offset(petalCx + cosA * petalR * 0.22f, petalCy + sinA * petalR * 0.22f),
+                    radius = petalR * 1.25f
+                ),
+                radius = petalR,
+                center = Offset(petalCx, petalCy)
+            )
+        }
+        // Deep ruby inner throat & warm golden stamen cluster (harmonizes with gold dragonflies)
+        drawCircle(
+            color = Color(0xFF6E0E1B).copy(alpha = 0.78f * alpha),
+            radius = radius * 0.28f,
+            center = Offset(cx, cy)
+        )
+        drawCircle(
+            color = Color(0xFFFFDF78).copy(alpha = 0.95f * alpha),
+            radius = radius * 0.17f,
+            center = Offset(cx, cy)
+        )
+        for (dot in 0 until 3) {
+            val a = rotationRad + 0.5f + dot * 2.094f
+            drawCircle(
+                color = Color(0xFFFFF3B8).copy(alpha = 0.88f * alpha),
+                radius = (radius * 0.065f).coerceAtLeast(1.1f),
+                center = Offset(
+                    cx + cos(a.toDouble()).toFloat() * radius * 0.23f,
+                    cy + sin(a.toDouble()).toFloat() * radius * 0.23f
+                )
+            )
+        }
+    }
+
+    val blossomBaseR = w.coerceAtMost(h) * 0.0145f
+
     // Swaying hanging rainforest vines draped down the misty canyon walls
     val vineAnchors = listOf(
         Triple(0.28f, 0.15f, 0.25f),
@@ -1800,6 +1863,19 @@ private fun DrawScope.drawWaterfallVisual(
                 )
             }
         }
+        // Tropical crimson blossoms swaying gently along the outer hanging vines
+        if (idx == 0 || idx == 3) {
+            val u = if (idx == 0) 0.58f else 0.52f
+            val bx = vx + sway * u * u + (if (idx == 0) -3f else 3f)
+            val by = vy + vLen * u
+            drawTropicalBlossom(
+                cx = bx,
+                cy = by,
+                radius = blossomBaseR * 0.82f,
+                rotationRad = idx * 0.9f + sway * 0.015f,
+                alpha = 0.92f
+            )
+        }
     }
 
     // Arching cliff-top rainforest ferns framing both upper shoulders
@@ -1809,6 +1885,12 @@ private fun DrawScope.drawWaterfallVisual(
     drawFernFrond(w * 0.12f, h * 0.10f, 1f, w * 0.10f, h * 0.040f, fernSwayL * 0.8f, Color(0xFF3E9E72).copy(alpha = 0.78f))
     drawFernFrond(w * 0.76f, h * 0.13f, -1f, w * 0.11f, h * 0.045f, fernSwayR, Color(0xFF2E8560).copy(alpha = 0.85f))
     drawFernFrond(w * 0.88f, h * 0.09f, -1f, w * 0.10f, h * 0.040f, fernSwayR * 0.8f, Color(0xFF3E9E72).copy(alpha = 0.78f))
+
+    // Crimson tropical blooms nestled into the upper mossy canyon shoulders
+    drawTropicalBlossom(w * 0.145f + fernSwayL * 0.22f, h * 0.112f, blossomBaseR * 0.90f, 0.35f)
+    drawTropicalBlossom(w * 0.260f + fernSwayL * 0.26f, h * 0.150f, blossomBaseR * 0.96f, 1.15f)
+    drawTropicalBlossom(w * 0.742f + fernSwayR * 0.26f, h * 0.152f, blossomBaseR * 0.94f, 0.75f)
+    drawTropicalBlossom(w * 0.862f + fernSwayR * 0.20f, h * 0.104f, blossomBaseR * 0.86f, 1.85f)
 
     // Delicate mossy rim highlights hugging the exact inner cliff contours
     val leftRim = Path().apply {
@@ -1873,6 +1955,12 @@ private fun DrawScope.drawWaterfallVisual(
     // Lower bank ferns framing the left & right plunge-pool corners
     drawFernFrond(w * 0.02f, poolTopY + h * 0.02f, 1f, w * 0.11f, h * 0.048f, fernSwayL * 0.9f, Color(0xFF2A7D59).copy(alpha = 0.86f))
     drawFernFrond(w * 0.98f, poolTopY + h * 0.02f, -1f, w * 0.11f, h * 0.048f, fernSwayR * 0.9f, Color(0xFF2A7D59).copy(alpha = 0.86f))
+
+    // Foreground red hibiscus blooms tucked into both lower fern banks
+    drawTropicalBlossom(w * 0.072f + fernSwayL * 0.25f, poolTopY + h * 0.012f, blossomBaseR * 1.12f, 0.20f)
+    drawTropicalBlossom(w * 0.122f + fernSwayL * 0.18f, poolTopY + h * 0.046f, blossomBaseR * 0.78f, 1.45f)
+    drawTropicalBlossom(w * 0.928f + fernSwayR * 0.25f, poolTopY + h * 0.010f, blossomBaseR * 1.10f, 0.95f)
+    drawTropicalBlossom(w * 0.878f + fernSwayR * 0.18f, poolTopY + h * 0.044f, blossomBaseR * 0.76f, 2.15f)
 
     // 6. Expanding elliptical splash ripples radiating outward across the jade basin
     for (ring in 0..4) {
@@ -2161,6 +2249,8 @@ private fun DrawScope.drawCityNightVisual(
 
     val skylineBaseY = h * 0.92f
     val warmWindow = Color(0xFFFFD8A8)
+    val crimsonBeacon = Color(0xFFFF2A3C)
+    val crimsonNeon = Color(0xFFE5243B)
 
     // Distant hazy background skyline layer for metropolitan depth
     val bgTowers = listOf(
@@ -2200,7 +2290,7 @@ private fun DrawScope.drawCityNightVisual(
                 topLeft = Offset(bx + (bw - crownW) * 0.5f, bTop - crownH),
                 size = Size(crownW, crownH)
             )
-            // Slender distant spire & slow aviation beacon
+            // Slender distant spire & slow blinking crimson aviation beacon
             val spireX = bx + bw * 0.5f
             val spireTop = bTop - crownH - bh * 0.11f
             drawLine(
@@ -2209,9 +2299,15 @@ private fun DrawScope.drawCityNightVisual(
                 end = Offset(spireX, spireTop),
                 strokeWidth = 1.4f
             )
-            val beaconPulse = 0.35f + 0.65f * (0.5f + 0.5f * sin(t * 0.9 + bgIdx * 2.1).toFloat())
+            val beaconPulse = 0.22f + 0.78f * (0.5f + 0.5f * sin(t * 0.95 + bgIdx * 2.1).toFloat())
+            drawGlowingOrb(
+                center = Offset(spireX, spireTop),
+                radius = 9f,
+                color = crimsonBeacon,
+                alpha = 0.34f * beaconPulse
+            )
             drawCircle(
-                color = roseBokeh.copy(alpha = 0.45f * beaconPulse),
+                color = crimsonBeacon.copy(alpha = 0.88f * beaconPulse),
                 radius = 2.6f,
                 center = Offset(spireX, spireTop)
             )
@@ -2330,7 +2426,7 @@ private fun DrawScope.drawCityNightVisual(
         // Rooftop architectural details per style
         when (spec.style) {
             0 -> {
-                // Stepped setback crown with horizontal neon cornice
+                // Stepped setback crown with horizontal neon cornice (crimson accent on center mid-rise)
                 val tierW = tw * 0.64f
                 val tierH = th * 0.085f
                 val tierX = tx + (tw - tierW) * 0.42f
@@ -2340,15 +2436,30 @@ private fun DrawScope.drawCityNightVisual(
                     topLeft = Offset(tierX, tierTop),
                     size = Size(tierW, tierH)
                 )
+                val corniceColor = if (idx == 4) crimsonNeon else edgeColor
+                val corniceAlpha = if (idx == 4) {
+                    (0.62f + 0.16f * sin(t * 0.45).toFloat() + trafficSwell * 0.14f).coerceIn(0.45f, 0.90f)
+                } else {
+                    (edgeAlpha * 1.15f).coerceAtMost(0.55f)
+                }
+                if (idx == 4) {
+                    drawGlowingOrb(
+                        center = Offset(tierX + tierW * 0.5f, tierTop + 1f),
+                        radius = tierW * 0.62f,
+                        color = crimsonNeon,
+                        alpha = 0.18f * corniceAlpha
+                    )
+                }
                 drawLine(
-                    color = edgeColor.copy(alpha = (edgeAlpha * 1.15f).coerceAtMost(0.55f)),
+                    color = corniceColor.copy(alpha = corniceAlpha),
                     start = Offset(tierX, tierTop + 1f),
                     end = Offset(tierX + tierW, tierTop + 1f),
-                    strokeWidth = 2.0f
+                    strokeWidth = if (idx == 4) 2.6f else 2.0f,
+                    cap = StrokeCap.Round
                 )
             }
             2 -> {
-                // Two-tier spire crown with tall antenna mast & blinking aviation beacon
+                // Two-tier spire crown with tall antenna mast & blinking crimson aviation beacon
                 val crownW = tw * 0.54f
                 val crownH = th * 0.075f
                 val crownX = tx + (tw - crownW) * 0.5f
@@ -2371,21 +2482,26 @@ private fun DrawScope.drawCityNightVisual(
                     strokeWidth = 1.8f,
                     cap = StrokeCap.Round
                 )
-                val beacon = 0.30f + 0.70f * (0.5f + 0.5f * sin(t * 1.15 + idx * 1.9).toFloat())
+                val beacon = 0.22f + 0.78f * (0.5f + 0.5f * sin(t * 1.25 + idx * 1.9).toFloat())
                 drawGlowingOrb(
                     center = Offset(spireX, spireTop),
-                    radius = 7f,
-                    color = roseBokeh,
-                    alpha = 0.36f * beacon
+                    radius = 12f,
+                    color = crimsonBeacon,
+                    alpha = 0.48f * beacon
                 )
                 drawCircle(
-                    color = Color.White.copy(alpha = 0.75f * beacon),
-                    radius = 1.9f,
+                    color = crimsonBeacon.copy(alpha = 0.94f * beacon),
+                    radius = 3.0f,
+                    center = Offset(spireX, spireTop)
+                )
+                drawCircle(
+                    color = Color(0xFFFFD6DA).copy(alpha = 0.85f * beacon),
+                    radius = 1.3f,
                     center = Offset(spireX, spireTop)
                 )
             }
             3 -> {
-                // Rooftop mechanical penthouse & subtle twin antenna fins
+                // Rooftop mechanical penthouse & antenna fin with subtle crimson warning beacon
                 val boxW = tw * 0.42f
                 val boxH = th * 0.055f
                 drawRect(
@@ -2393,11 +2509,25 @@ private fun DrawScope.drawCityNightVisual(
                     topLeft = Offset(tx + tw * 0.18f, topY - boxH),
                     size = Size(boxW, boxH)
                 )
+                val antX = tx + tw * 0.74f
+                val antTop = topY - th * 0.09f
                 drawLine(
                     color = edgeColor.copy(alpha = 0.30f),
-                    start = Offset(tx + tw * 0.74f, topY),
-                    end = Offset(tx + tw * 0.74f, topY - th * 0.09f),
+                    start = Offset(antX, topY),
+                    end = Offset(antX, antTop),
                     strokeWidth = 1.3f
+                )
+                val antBeacon = 0.28f + 0.72f * (0.5f + 0.5f * sin(t * 1.05 + idx * 2.4).toFloat())
+                drawGlowingOrb(
+                    center = Offset(antX, antTop),
+                    radius = 7.5f,
+                    color = crimsonBeacon,
+                    alpha = 0.36f * antBeacon
+                )
+                drawCircle(
+                    color = crimsonBeacon.copy(alpha = 0.86f * antBeacon),
+                    radius = 2.0f,
+                    center = Offset(antX, antTop)
                 )
             }
         }
@@ -2428,13 +2558,28 @@ private fun DrawScope.drawCityNightVisual(
         )
 
         // Occasional sleek vertical Cyberpunk neon accent strip on select mid-rise facades
+        // Tower 6 carries a subtle crimson neon accent alongside cyan/rose strips on 2 & 9
         if (idx == 2 || idx == 6 || idx == 9) {
             val stripX = tx + frontW - 3.5f
             val stripTop = topY + th * 0.14f
             val stripBot = topY + th * 0.46f
-            val stripAlpha = (0.34f + 0.14f * sin(t * 0.35 + idx).toFloat() + trafficSwell * 0.16f).coerceIn(0.20f, 0.65f)
+            val stripColor = if (idx == 6) crimsonNeon else secondaryTint
+            val stripAlpha = if (idx == 6) {
+                (0.54f + 0.16f * sin(t * 0.35 + idx).toFloat() + trafficSwell * 0.16f).coerceIn(0.36f, 0.84f)
+            } else {
+                (0.34f + 0.14f * sin(t * 0.35 + idx).toFloat() + trafficSwell * 0.16f).coerceIn(0.20f, 0.65f)
+            }
+            if (idx == 6) {
+                drawLine(
+                    color = crimsonNeon.copy(alpha = stripAlpha * 0.28f),
+                    start = Offset(stripX, stripTop),
+                    end = Offset(stripX, stripBot),
+                    strokeWidth = 8.5f,
+                    cap = StrokeCap.Round
+                )
+            }
             drawLine(
-                color = secondaryTint.copy(alpha = stripAlpha),
+                color = stripColor.copy(alpha = stripAlpha),
                 start = Offset(stripX, stripTop),
                 end = Offset(stripX, stripBot),
                 strokeWidth = 2.4f,
@@ -2442,7 +2587,7 @@ private fun DrawScope.drawCityNightVisual(
             )
         }
 
-        // Deterministic sparse architectural window grid (cool cyan, soft warm amber, subtle rose)
+        // Deterministic sparse architectural window grid (cool cyan, warm amber, subtle rose, rare crimson neon)
         val windowStartY = if (spec.style == 1) topY + th * 0.13f else topY + th * 0.07f
         val usableH = (skylineBaseY - h * 0.04f) - windowStartY
         val rows = (th / (h * 0.036f)).toInt().coerceIn(5, 13)
@@ -2474,9 +2619,10 @@ private fun DrawScope.drawCityNightVisual(
                 if (hash % 10 > 4) continue
 
                 val wx = tx + padX + c * cellW + (cellW - winW) * 0.5f
-                val winColor = when (hash % 7) {
-                    0, 1 -> warmWindow
-                    2 -> secondaryTint
+                val winColor = when {
+                    hash % 13 == 0 -> crimsonNeon
+                    hash % 7 == 0 || hash % 7 == 1 -> warmWindow
+                    hash % 7 == 2 -> secondaryTint
                     else -> edgeColor
                 }
                 val gentleBreath = 0.55f + 0.45f * (0.5f + 0.5f * sin(t * 0.24 + (hash % 17)).toFloat())

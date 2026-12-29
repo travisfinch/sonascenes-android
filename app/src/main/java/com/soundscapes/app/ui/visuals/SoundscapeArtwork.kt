@@ -594,6 +594,35 @@ fun SoundscapeCardArtwork(
                     cap = StrokeCap.Round
                 )
 
+                // Tropical crimson hibiscus blossom accents on mossy crowns & lower flanks
+                val cardBlossoms = listOf(
+                    Triple(0.16f, 0.135f, 0.024f),
+                    Triple(0.84f, 0.125f, 0.024f),
+                    Triple(0.11f, 0.73f, 0.028f),
+                    Triple(0.89f, 0.72f, 0.028f)
+                )
+                for ((bxFrac, byFrac, brFrac) in cardBlossoms) {
+                    val bx = w * bxFrac
+                    val by = h * byFrac
+                    val br = w.coerceAtMost(h) * brFrac
+                    for (p in 0 until 5) {
+                        val a = p * (2.0 * Math.PI / 5.0)
+                        drawCircle(
+                            color = Color(0xFFE53945).copy(alpha = 0.92f),
+                            radius = br * 0.56f,
+                            center = Offset(
+                                bx + kotlin.math.cos(a).toFloat() * br * 0.52f,
+                                by + kotlin.math.sin(a).toFloat() * br * 0.52f
+                            )
+                        )
+                    }
+                    drawCircle(
+                        color = Color(0xFFFFDF78).copy(alpha = 0.95f),
+                        radius = br * 0.24f,
+                        center = Offset(bx, by)
+                    )
+                }
+
                 // Plunge-pool mist glow & wet shoreline boulders
                 drawCircle(
                     brush = Brush.radialGradient(
@@ -703,16 +732,23 @@ fun SoundscapeCardArtwork(
                             size = androidx.compose.ui.geometry.Size(cw, ch)
                         )
                         val sx = tx + tw * 0.5f
+                        val sy = topY - ch - th * 0.16f
                         drawLine(
                             color = tint.copy(alpha = 0.55f),
                             start = Offset(sx, topY - ch),
-                            end = Offset(sx, topY - ch - th * 0.16f),
+                            end = Offset(sx, sy),
                             strokeWidth = 1.6f
                         )
+                        // Crimson rooftop aviation beacon
                         drawCircle(
-                            color = soundscape.highlightColor.copy(alpha = 0.85f),
-                            radius = 2.0f,
-                            center = Offset(sx, topY - ch - th * 0.16f)
+                            color = Color(0xFFFF2A3C).copy(alpha = 0.34f),
+                            radius = 5.4f,
+                            center = Offset(sx, sy)
+                        )
+                        drawCircle(
+                            color = Color(0xFFFF4052).copy(alpha = 0.95f),
+                            radius = 2.2f,
+                            center = Offset(sx, sy)
                         )
                     } else if (idx == 2) {
                         val cw = tw * 0.65f
@@ -721,6 +757,21 @@ fun SoundscapeCardArtwork(
                             color = soundscape.deepBackground.copy(alpha = 0.80f),
                             topLeft = Offset(tx + (tw - cw) * 0.4f, topY - ch),
                             size = androidx.compose.ui.geometry.Size(cw, ch)
+                        )
+                        // Subtle crimson neon crown bar & vertical facade accent
+                        drawLine(
+                            color = Color(0xFFE5243B).copy(alpha = 0.82f),
+                            start = Offset(tx + (tw - cw) * 0.4f, topY - ch + 1f),
+                            end = Offset(tx + (tw - cw) * 0.4f + cw, topY - ch + 1f),
+                            strokeWidth = 2.0f,
+                            cap = StrokeCap.Round
+                        )
+                        drawLine(
+                            color = Color(0xFFE5243B).copy(alpha = 0.72f),
+                            start = Offset(tx + tw * 0.70f, topY + th * 0.14f),
+                            end = Offset(tx + tw * 0.70f, topY + th * 0.48f),
+                            strokeWidth = 2.0f,
+                            cap = StrokeCap.Round
                         )
                     }
                     // Left corner rim highlight
