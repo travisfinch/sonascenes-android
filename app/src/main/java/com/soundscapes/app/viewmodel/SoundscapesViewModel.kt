@@ -45,7 +45,8 @@ data class SoundscapesUiState(
     val autoSwitchRemainingSeconds: Int? = null,
     val autoSwitchScenicOnly: Boolean = true,
     val autoSwitchShuffle: Boolean = false,
-    val touchPlayMode: Boolean = false
+    val touchPlayMode: Boolean = false,
+    val pinScreenEnabled: Boolean = false
 ) {
     val hasSleepTimer: Boolean get() = sleepTimerRemainingSeconds != null && sleepTimerRemainingSeconds > 0
     val hasAutoSwitchCountdown: Boolean
@@ -287,6 +288,10 @@ class SoundscapesViewModel(
     fun setKeepScreenOn(enabled: Boolean) {
         preferences?.setKeepScreenOn(enabled)
         _uiState.update { it.copy(keepScreenOn = enabled) }
+    }
+
+    fun setPinScreenEnabled(enabled: Boolean) {
+        _uiState.update { it.copy(pinScreenEnabled = enabled) }
     }
 
     fun setAutoSwitchEnabled(enabled: Boolean) {

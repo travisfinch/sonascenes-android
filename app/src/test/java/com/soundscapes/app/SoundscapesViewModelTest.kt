@@ -227,6 +227,13 @@ class SoundscapesViewModelTest {
         runCurrent()
         assertEquals(Soundscape.OCEAN, vm.uiState.value.activeSoundscape)
 
+        // Pin Screen defaults to OFF and toggles cleanly independent of Touch Mode
+        assertFalse(vm.uiState.value.pinScreenEnabled)
+        vm.setPinScreenEnabled(true)
+        assertTrue(vm.uiState.value.pinScreenEnabled)
+        vm.setPinScreenEnabled(false)
+        assertFalse(vm.uiState.value.pinScreenEnabled)
+
         vm.setAutoSwitchEnabled(false)
         runCurrent()
     }

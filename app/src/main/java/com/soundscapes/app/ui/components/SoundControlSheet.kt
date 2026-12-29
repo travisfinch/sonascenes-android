@@ -49,6 +49,7 @@ fun SoundControlDialog(
     showAmbientClock: Boolean,
     dimDisplayMode: Boolean,
     keepScreenOn: Boolean,
+    pinScreenEnabled: Boolean,
     autoSwitchEnabled: Boolean,
     autoSwitchIntervalMinutes: Int,
     autoSwitchRemainingSeconds: Int?,
@@ -57,6 +58,7 @@ fun SoundControlDialog(
     onShowClockChange: (Boolean) -> Unit,
     onDimDisplayChange: (Boolean) -> Unit,
     onKeepScreenOnChange: (Boolean) -> Unit,
+    onPinScreenChange: (Boolean) -> Unit,
     onAutoSwitchEnabledChange: (Boolean) -> Unit,
     onAutoSwitchIntervalChange: (Int) -> Unit,
     onAutoSwitchScenicOnlyChange: (Boolean) -> Unit,
@@ -147,6 +149,16 @@ fun SoundControlDialog(
                     checked = keepScreenOn,
                     accentColor = soundscape.highlightColor,
                     onCheckedChange = onKeepScreenOnChange
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                SettingToggleRow(
+                    title = "Pin Screen",
+                    subtitle = "Lock Home & app switching via Android App Pinning",
+                    checked = pinScreenEnabled,
+                    accentColor = soundscape.highlightColor,
+                    onCheckedChange = onPinScreenChange
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))

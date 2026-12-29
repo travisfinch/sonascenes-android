@@ -49,9 +49,10 @@ These were explicitly tried and removed during iterative device testing:
 - **Auto-Switch vs. Blending:** Mutually exclusive. Enabling Auto-Switch clears any active secondary blend; selecting a secondary blend disables Auto-Switch.
 - **Live Countdowns:** Sleep Timer and Auto-Switch countdowns stay consistent across the top-bar pill, bottom player bar, modal dialog (`Remaining` / `Next Scene In`), gallery top-bar pills, and floating Now Playing dock.
 - **Kid-Safe Interactive Touch Mode (`touchPlayMode`):**
-  - When **ON**: locks `HorizontalPager` (`userScrollEnabled = false`), locks system `BackHandler`, automatically triggers Android App Pinning (`MainActivity.startLockTask()`) to block Home/Recents/app-switching gestures, keeps the screen awake, pauses Auto-Switch, hides the normal HUD, and responds immediately (`0 ms` delay) to simultaneous multi-finger touches/drags.
-  - Exiting requires holding the top-right `TouchModeExitPill` for ~1 second (`950 ms`), which also automatically calls `stopLockTask()` to unpin the screen.
+  - When **ON**: locks `HorizontalPager` (`userScrollEnabled = false`), locks system `BackHandler`, keeps the screen awake, pauses Auto-Switch, hides the normal HUD, and responds immediately (`0 ms` delay) to simultaneous multi-finger touches/drags.
+  - Exiting requires holding the top-right `TouchModeExitPill` for ~1 second (`950 ms`).
   - When **OFF**: normal calm mode (quick tap toggles HUD, horizontal swipe switches scenes, no accidental touch effects).
+- **Optional Android App Pinning (`pinScreenEnabled`, session-only, default OFF):** Controlled by the general **Pin Screen** toggle in Display Settings (`SoundControlDialog`), independent of Touch Mode. Toggling ON calls `MainActivity.startLockTask()` to block Home/Recents/app-switching gestures; toggling OFF calls `stopLockTask()`; `MainActivity.onWindowFocusChanged` syncs the switch with `ActivityManager.lockTaskModeState` if the user declines pinning or unpins via an OS gesture.
 - **Readability:**
   - All modal sheets (`SleepTimerDialog`, `SoundBlendDialog`, `SoundControlDialog`) use dark smoked-glass `LiquidGlassModalSurface` (~91–94% opaque) for high contrast.
   - `AmbientClockOverlay` uses scene-adaptive dark ink + bright halo shadow on bright scenes (`FOREST`, `WINTER_WIND`, `SOFT_NOISE`, `WATERFALL`) and white ink + dark contrast shadow on darker scenes.

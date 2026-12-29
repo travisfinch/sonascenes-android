@@ -56,11 +56,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this)
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            val shouldPinScreen = uiState.screen == AppScreen.PLAYER && uiState.touchPlayMode
+            val shouldPinScreen = uiState.pinScreenEnabled
 
             // Dynamically keep tablet awake and hide system chrome in full-screen immersive player
-            LaunchedEffect(uiState.screen, uiState.keepScreenOn, uiState.isPlaying, uiState.touchPlayMode) {
+            LaunchedEffect(uiState.screen, uiState.keepScreenOn, uiState.isPlaying, uiState.touchPlayMode, uiState.pinScreenEnabled) {
                 val shouldKeepAwake = uiState.touchPlayMode ||
+                    uiState.pinScreenEnabled ||
                     (uiState.keepScreenOn && (uiState.screen == AppScreen.PLAYER || uiState.isPlaying))
                 if (shouldKeepAwake) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -71,8 +72,7 @@ class MainActivity : ComponentActivity() {
                 updateSystemBars(immersive = uiState.screen == AppScreen.PLAYER)
             }
 
-            // Automatically enter/exit Android App Pinning (kiosk lock) with Touch Mode
-            // so toddlers cannot accidentally swipe Home, switch apps, or pull down notifications.
+            // Enter/exit Android App Pinning (kiosk lock) whenever 'Pin Screen' is toggled in Display Settings.
             LaunchedEffect(shouldPinScreen) {
                 if (shouldPinScreen) {
                     if (!isInLockTaskMode()) {
@@ -99,6 +99,15 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) {
             // Re-hide system bars after dismissing system dialogs (e.g., Android's "Pin this app?" prompt)
             updateSystemBars(immersive = viewModel.uiState.value.screen == AppScreen.PLAYER)
+            // Keep the Pin Screen switch synced if the user declined pinning or unpinned via OS gesture
+            window.decorView.postDelayed({
+                if (hasWindowFocus()) {
+                    val pinned = isInLockTaskMode()
+                    if (viewModel.uiState.value.pinScreenEnabled != pinned) {
+                        viewModel.setPinScreenEnabled(pinned)
+                    }
+                }
+            }, 350L)
         }
     }
 
