@@ -1,12 +1,12 @@
-# SoundScenes — Architecture & Code Walkthrough
+# SonaScenes — Architecture & Code Walkthrough
 
-This guide walks through how **SoundScenes** works under the hood, written for software developers who may be new to Android, Jetpack Compose, or real-time audio DSP.
+This guide walks through how **SonaScenes** works under the hood, written for software developers who may be new to Android, Jetpack Compose, or real-time audio DSP.
 
 ---
 
 ## 1. System Architecture at a Glance
 
-SoundScenes uses a clean **Unidirectional Data Flow (UDF)** for UI state paired with a **real-time streaming audio pipeline** that runs in an Android foreground service so audio continues smoothly when the screen turns off or the app is minimized.
+SonaScenes uses a clean **Unidirectional Data Flow (UDF)** for UI state paired with a **real-time streaming audio pipeline** that runs in an Android foreground service so audio continues smoothly when the screen turns off or the app is minimized.
 
 ```mermaid
 flowchart LR
@@ -148,7 +148,7 @@ Key Android platform details handled here:
 - **Media Pill & Lock Screen:** `MediaSessionCompat` + `MediaStyle` notification registers Play/Pause, Previous, and Next callbacks so tablet lock-screen controls and Bluetooth headphones work out of the box.
 - **Dynamic Notification Artwork:** `SoundscapeMediaArtwork.kt` draws a crisp `256×256` vector scene onto an Android `Bitmap` (cached per scene) and attaches it to `METADATA_KEY_ALBUM_ART`, which Android's SystemUI automatically uses to tint the expanded media pill!
 - **Audio Focus:** Requests `AUDIOFOCUS_GAIN` with `USAGE_MEDIA`. If another app speaks a navigation prompt (`AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK`), the engine ducks smoothly to 28% volume; if a call or another media player takes over, playback pauses cleanly.
-- **Swiped from Recents:** Overriding `onTaskRemoved()` pauses playback, stops the foreground notification, and calls `stopSelf()` so SoundScenes never lingers after the user dismisses it.
+- **Swiped from Recents:** Overriding `onTaskRemoved()` pauses playback, stops the foreground notification, and calls `stopSelf()` so SonaScenes never lingers after the user dismisses it.
 
 ---
 

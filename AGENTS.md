@@ -1,14 +1,16 @@
-# SoundScenes — Agent & Developer Guide
+# SonaScenes — Agent & Developer Guide
 
-This file captures the core architecture constraints, product invariants, and hard-won design/audio decisions for **SoundScenes** so future changes stay faithful to the app's aesthetic and feel.
+This file captures the core architecture constraints, product invariants, and hard-won design/audio decisions for **SonaScenes** so future changes stay faithful to the app's aesthetic and feel.
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full technical walkthrough and diagrams.
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full technical walkthrough and [`PLAY_STORE_RELEASE.md`](PLAY_STORE_RELEASE.md) for release signing & Google Play steps.
 
 ---
 
 ## 1. Core Identity & Architecture Constraints
 
-- **App Name vs. Package:** User-facing app name is **SoundScenes** (launcher, media notification pill `"SoundScenes · <Scene>"`, docs). The Android package/namespace remains `com.soundscapes.app`. Never revert user-facing strings to "Soundscapes".
+- **App Name, Application ID & Package:** User-facing app name is **SonaScenes** (launcher, media notification pill `"SonaScenes · <Scene>"`, docs). Play Store `applicationId` is `com.travisfinch.sonascenes` (permanent once published); internal Kotlin `namespace` remains `com.soundscapes.app`. Never revert user-facing strings to "Soundscapes" or "SoundScenes".
+- **License & Distribution:** Free, ad-free, offline-only app under **Apache 2.0 + Commons Clause v1.0** ([`LICENSE`](LICENSE)). Never add analytics, ad SDKs, or `INTERNET` permission.
+- **Target SDK:** Keep `compileSdk = 36` and `targetSdk = 36` (Android 16) for Google Play compliance, with R8 shrinking enabled on `release` builds.
 - **100% Procedural (Zero Media Assets):** Do **not** add `.mp3`/`.wav` audio files or `.png`/`.jpg` scene artwork. Every sound is synthesized in real time at 44.1 kHz stereo PCM in `SoundscapeSynthesizer.kt`, and every visual (live canvas, gallery cards, and `256×256` notification artwork) is drawn procedurally.
 - **Tablet-First Landscape UX:** Optimized for Android tablets in landscape (balanced 4×3 catalog grid, full-bleed `HorizontalPager` player, auto-hiding Liquid Glass HUD).
 

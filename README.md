@@ -1,10 +1,11 @@
-# SoundScenes (Android Tablet)
+# SonaScenes (Android Tablet)
 
-**SoundScenes** is a native Kotlin & Jetpack Compose ambient sound and generative visual experience built for Android tablets.
+**SonaScenes** (`com.travisfinch.sonascenes`) is a native Kotlin & Jetpack Compose ambient sound and generative visual experience built for Android tablets.
 
 Every single sound and visual in the app is **100% procedurally generated in real time**—there are **zero bundled `.mp3`/`.wav` audio files** and **zero raster `.png`/`.jpg` artwork assets**. Audio is synthesized sample-by-sample at 44.1 kHz in pure Kotlin, analyzed live for low/high frequency dynamics, and coupled directly into 60 fps Jetpack Compose Canvas scenes.
 
-> **New to Android, Jetpack Compose, or audio DSP?** Start with the **[Architecture & Code Walkthrough (`ARCHITECTURE.md`)](ARCHITECTURE.md)** for a guided tour with diagrams and a suggested reading order.
+- **New to Android, Jetpack Compose, or audio DSP?** Start with the **[Architecture & Code Walkthrough (`ARCHITECTURE.md`)](ARCHITECTURE.md)**.
+- **Building a release for Google Play?** See **[`PLAY_STORE_RELEASE.md`](PLAY_STORE_RELEASE.md)** and **[`PRIVACY_POLICY.md`](PRIVACY_POLICY.md)**.
 
 ---
 
@@ -24,7 +25,7 @@ Every single sound and visual in the app is **100% procedurally generated in rea
   11. **Dark Noise** — Obsidian-plum cosmic eclipse & nebula filaments; deep brownian stillness.
   12. **Resonance** — Breathing concentric harmonic rings; D-major-9th singing-bowl drone and struck chimes.
 - **Two-Sound Blending** — Layer any second soundscape over your primary scene with a live mix slider and harmonized visual aura.
-- **Kid-Safe Interactive Touch Mode** — One-tap top-bar toggle locks the scene (disabling swipe, Back gestures, and Auto-Switch), hides the HUD, and turns every tap or multi-finger drag into instant bespoke visual + stereo acoustic reactions (rising embers, forked lightning, gliding seabirds & bioluminescent tide ribbons, gold dragonflies with glitter mist trails, in-key celesta/synth notes, and more). Hold the top-right corner pill for ~1 second to unlock.
+- **Kid-Safe Interactive Touch Mode** — One-tap top-bar toggle locks the scene (disabling swipe, Back gestures, and Auto-Switch), hides the HUD, and turns every tap or multi-finger drag into instant bespoke visual + stereo acoustic reactions (rising embers, double-forked lightning, gliding seabirds & bioluminescent tide ribbons, gold dragonflies with glitter mist trails, in-key celesta/synth notes, and more). Hold the top-right corner pill for ~1 second to unlock.
 - **Auto-Switch Scene & Sleep Timer** — Unified smooth `5 min – 2 hr` sliders, `9 Scenic` vs `All 12` and `In Order` vs `Shuffle` modes, live countdown indicators across the player, gallery, and settings, and a gentle 15-second sleep fade-out.
 - **Scene-Adaptive Ambient Clock & Nightstand Mode** — Automatically switches between dark and light ink with soft contrast shadows depending on scene brightness, plus optional display dimming and keep-awake.
 - **Background Playback & Rich Media Pill** — Android foreground `MediaSessionCompat` service with dynamically rendered `256×256` per-scene artwork bitmaps, hardware media controls, audio-focus ducking, and clean shutdown when swiped away from Recents.
@@ -42,7 +43,7 @@ Every single sound and visual in the app is **100% procedurally generated in rea
 | Background Media | Foreground `Service` + `MediaSessionCompat` + `NotificationCompat.MediaStyle` |
 | State Management | `ViewModel` + `StateFlow` (Unidirectional Data Flow) + `SharedPreferences` |
 | Testing | JUnit 4 + `kotlinx-coroutines-test` (pure JVM unit tests, no emulator required) |
-| Android SDK | `minSdk 26` (Android 8.0), `compileSdk 35` / `targetSdk 35` |
+| Android SDK | `minSdk 26` (Android 8.0), `compileSdk 36` / `targetSdk 36` (Android 16) |
 
 ---
 
@@ -90,7 +91,7 @@ app/src/
 ## Building & Running Locally
 
 ### Prerequisites
-- **Android Studio** (Ladybug or newer) with **Android SDK 35** and **JDK 17**.
+- **Android Studio** (Ladybug or newer) with **Android SDK 36** and **JDK 17**.
 
 ### Open in Android Studio
 1. Clone the repository and open the root folder in Android Studio.
@@ -104,11 +105,14 @@ app/src/
 
 # Build the installable debug APK
 ./gradlew assembleDebug
-# Output: app/build/outputs/apk/debug/app-debug.apk
+
+# Build the R8-minified Play Store release App Bundle (.aab)
+./gradlew bundleRelease
 ```
 
 ---
 
-## Dive Deeper
+## License
 
-Read **[`ARCHITECTURE.md`](ARCHITECTURE.md)** for a complete walkthrough of how the audio synthesizer, 60 fps canvas loop, foreground media service, and gesture architecture fit together.
+Licensed under the **Apache License 2.0 with the Commons Clause v1.0** — see [`LICENSE`](LICENSE) for full terms. You are welcome to read, fork, and modify the code for personal or non-commercial use, but selling or monetizing the software (including paid clones or ad-supported redistributions) is prohibited.
+

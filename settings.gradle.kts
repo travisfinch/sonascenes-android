@@ -26,5 +26,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Soundscapes"
+rootProject.name = "SonaScenes"
 include(":app")

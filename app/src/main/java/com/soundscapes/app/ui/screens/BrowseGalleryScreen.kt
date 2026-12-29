@@ -146,7 +146,7 @@ fun BrowseGalleryScreen(
                     SoundscapesOrbEmblem(size = 52.dp)
                     Column {
                         Text(
-                            text = "SoundScenes",
+                            text = "SonaScenes",
                             style = MaterialTheme.typography.headlineLarge,
                             color = Color.White
                         )

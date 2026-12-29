@@ -210,7 +210,7 @@ class SoundscapePlaybackService : Service() {
         } else {
             soundscape.title
         }
-        val displayTitle = "SoundScenes · $sceneTitle"
+        val displayTitle = "SonaScenes · $sceneTitle"
         val displaySubtitle = if (secondary != null) {
             "Blended ambient scene"
         } else {
@@ -221,7 +221,7 @@ class SoundscapePlaybackService : Service() {
 
         val metadata = MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, displayTitle)
-            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "SoundScenes")
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "SonaScenes")
             .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, displaySubtitle)
             .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, artwork)
             .putBitmap(MediaMetadataCompat.METADATA_KEY_ART, artwork)

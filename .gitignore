@@ -11,8 +11,11 @@ captures/
 
 # Local machine configuration (SDK paths, keystores)
 local.properties
+keystore.properties
 *.jks
 *.keystore
+*.p12
+*.pem
 
 # IDE files
 .idea/

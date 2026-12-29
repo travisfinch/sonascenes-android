@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SoundScenes</string>
+    <string name="app_name">SonaScenes</string>
     <string name="notification_channel_name">Ambient Playback</string>
-    <string name="notification_channel_description">Controls for active SoundScenes ambient playback</string>
+    <string name="notification_channel_description">Controls for active SonaScenes ambient playback</string>
 </resources>
