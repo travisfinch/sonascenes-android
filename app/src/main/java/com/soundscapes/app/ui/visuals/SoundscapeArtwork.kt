@@ -20,7 +20,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Original SoundScenes brand emblem matching the app launcher icon:
+ * Original SonaScenes brand emblem matching the app launcher icon:
  * midnight-to-twilight Liquid Glass portal framing a moonlit mountain horizon
  * with radiating cyan & warm-pearl acoustic sound arcs.
  */
