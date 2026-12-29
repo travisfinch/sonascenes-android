@@ -50,7 +50,10 @@ Enable **Play App Signing** in Google Play Console when prompted—Google manage
 ## 3. Google Play Console Declarations
 
 ### Privacy Policy URL
-Once the repository is public on GitHub, you can link directly to your Privacy Policy via GitHub Pages or the public GitHub URL for `PRIVACY_POLICY.md`.
+The repository is public on GitHub, so you can link directly to:
+```text
+https://github.com/travisfinch/sonascenes-android/blob/main/PRIVACY_POLICY.md
+```
 
 ### Data Safety Form
 - Does your app collect or share any of the required user data types? → **No**
@@ -68,17 +71,9 @@ Once the repository is public on GitHub, you can link directly to your Privacy P
 
 ---
 
-## 4. Suggested Store Listing Copy
+## 4. Store Listing Copy & Graphics
 
-- **App Name:** `SonaScenes` *(or `SonaScenes: Living Ambience`)*
-- **Short Description (≤ 80 chars):**
-  > Procedural ambient sounds & 60fps living visuals for Android tablets. Zero ads.
-- **Key Highlights to Mention:**
-  - 12 procedural audio & visual environments synthesized live on-device (no looping MP3s)
-  - Two-sound blending with harmonized visual aura
-  - Kid-safe Interactive Touch Mode with locked scene and multi-touch visual + sound reactions
-  - Auto-Switch scene timer, gentle 15-second Sleep Timer fade-out, and scene-adaptive Ambient Clock
-  - 100% offline, zero ads, zero subscriptions, zero data collection
+Ready-to-paste copy (**App Name**, **Short Description**, **Full Description**, and **v1.0.0 Release Notes**, all verified within Google Play character limits) is available in `store-assets/PLAY_STORE_LISTING.md`.
 
 ### Required Graphics
 - **App Icon:** `512 × 512` PNG (32-bit) — ready at `store-assets/icon-512x512.png`
