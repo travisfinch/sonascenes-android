@@ -12,7 +12,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full technical walkthrough and 
 - **License & Distribution:** Free, ad-free, offline-only app under **Apache 2.0 + Commons Clause v1.0** ([`LICENSE`](LICENSE)). Never add analytics, ad SDKs, or `INTERNET` permission.
 - **Target SDK:** Keep `compileSdk = 36` and `targetSdk = 36` (Android 16) for Google Play compliance, with R8 shrinking enabled on `release` builds.
 - **100% Procedural (Zero Media Assets):** Do **not** add `.mp3`/`.wav` audio files or `.png`/`.jpg` scene artwork. Every sound is synthesized in real time at 44.1 kHz stereo PCM in `SoundscapeSynthesizer.kt`, and every visual (live canvas, gallery cards, and `256×256` notification artwork) is drawn procedurally.
-- **Tablet-First Landscape UX:** Optimized for Android tablets in landscape (balanced 4×3 catalog grid, full-bleed `HorizontalPager` player, auto-hiding Liquid Glass HUD).
+- **Landscape-Only Visual Experience (`sensorLandscape`):** `MainActivity` locks to `sensorLandscape` in `AndroidManifest.xml` so phones and tablets always present the widescreen panoramic compositions (balanced 4×3 catalog grid, full-bleed `HorizontalPager` player, auto-hiding Liquid Glass HUD, and vertically scrollable dialogs for compact-height landscape phones).
 
 ---
 
