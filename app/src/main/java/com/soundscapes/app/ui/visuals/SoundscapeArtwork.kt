@@ -1105,6 +1105,49 @@ fun SoundscapeCardArtwork(
                     center = Offset(trainFrontX - 1.5f, trackY - trainH * 0.45f)
                 )
 
+                // Subtle ruby-red rear marker lantern on the trailing sleeper car
+                val tailLamp = Offset(w * 0.018f, trackY - trainH * 0.44f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFFFF2A3B).copy(alpha = 0.52f), Color.Transparent),
+                        center = tailLamp,
+                        radius = 9f
+                    ),
+                    radius = 9f,
+                    center = tailLamp
+                )
+                drawCircle(
+                    color = Color(0xFFFF3848).copy(alpha = 0.95f),
+                    radius = 2.1f,
+                    center = tailLamp
+                )
+
+                // Distant trackside railway signal mast ahead of the locomotive with crimson lamp
+                val sigX = w * 0.89f
+                val sigTopY = trackY - h * 0.16f
+                drawLine(
+                    color = Color(0xFF070A14).copy(alpha = 0.90f),
+                    start = Offset(sigX, sigTopY),
+                    end = Offset(sigX, trackY),
+                    strokeWidth = 2.2f,
+                    cap = StrokeCap.Round
+                )
+                val sigLamp = Offset(sigX, sigTopY + 3f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFFFF2A3B).copy(alpha = 0.48f), Color.Transparent),
+                        center = sigLamp,
+                        radius = 8.5f
+                    ),
+                    radius = 8.5f,
+                    center = sigLamp
+                )
+                drawCircle(
+                    color = Color(0xFFFF3848).copy(alpha = 0.95f),
+                    radius = 2.2f,
+                    center = sigLamp
+                )
+
                 // Dark railway embankment & twin subtle steel rail highlights
                 drawRect(
                     color = soundscape.deepBackground.copy(alpha = 0.94f),

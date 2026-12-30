@@ -3186,6 +3186,7 @@ private fun DrawScope.drawNightTrainVisual(
     )
 
     // Occasional dark trackside railway telegraph poles sweeping rhythmically past
+    val signalCrimson = Color(0xFFFF2A3B)
     for (p in 0..2) {
         val raw = wrap01(p / 3.0 - t * 0.145) * 1.30f - 0.15f
         val px = raw * w
@@ -3215,6 +3216,56 @@ private fun DrawScope.drawNightTrainVisual(
         )
     }
 
+    // Occasional passing trackside railway block signal with a warm ruby-red aspect lamp
+    run {
+        val rawSig = wrap01(0.42 - t * 0.088) * 1.36f - 0.18f
+        val sigFade = sin(rawSig.coerceIn(0f, 1f) * PI.toFloat()).coerceIn(0f, 1f)
+        if (sigFade > 0.02f) {
+            val sx = rawSig * w
+            val sigTop = h * 0.56f + carriageBob
+            val sigBase = h * 0.84f + carriageBob
+            val mastColor = Color(0xFF070912).copy(alpha = 0.86f * sigFade)
+            drawLine(
+                color = mastColor,
+                start = Offset(sx, sigTop),
+                end = Offset(sx, sigBase),
+                strokeWidth = 4.2f,
+                cap = StrokeCap.Round
+            )
+            // Compact rounded signal housing
+            drawOval(
+                color = mastColor,
+                topLeft = Offset(sx - 8f, sigTop - 6f),
+                size = Size(16f, 26f)
+            )
+            val lampCenter = Offset(sx, sigTop + 5f)
+            val sigPulse = 0.78f + 0.22f * sin(t * 2.1).toFloat()
+            drawGlowingOrb(
+                center = lampCenter,
+                radius = 22f + railPulse * 6f,
+                color = signalCrimson,
+                alpha = 0.36f * sigFade * sigPulse
+            )
+            drawCircle(
+                color = signalCrimson.copy(alpha = 0.94f * sigFade * sigPulse),
+                radius = 3.8f,
+                center = lampCenter
+            )
+            drawCircle(
+                color = Color(0xFFFFD6DA).copy(alpha = 0.82f * sigFade * sigPulse),
+                radius = 1.5f,
+                center = lampCenter
+            )
+            // Subtle ruby glow cast onto the trackside embankment below
+            drawGlowingOrb(
+                center = Offset(sx, h * 0.80f + carriageBob),
+                radius = 34f,
+                color = signalCrimson,
+                alpha = 0.12f * sigFade * sigPulse
+            )
+        }
+    }
+
     for (seed in seeds.take(30)) {
         val x = seed.x * w
         val y = seed.y * h * 0.44f
@@ -3226,19 +3277,22 @@ private fun DrawScope.drawNightTrainVisual(
         )
     }
 
-    for (seed in seeds.drop(30).take(16)) {
+    for ((idx, seed) in seeds.drop(30).take(16).withIndex()) {
         val raw = wrap01(seed.x - t * (0.105 + seed.speed * 0.115)) * 1.32f - 0.16f
         val x = raw * w
         val y = h * (0.50f + seed.y * 0.36f)
         val streakLen = (44f + seed.size * 100f) * (1f + railPulse * 0.25f)
         val glow = sin(raw.coerceIn(0f, 1f) * PI.toFloat()).coerceIn(0f, 1f)
         val brightness = (0.70f + railPulse * 0.30f).coerceAtMost(1f)
+        val isCrimsonSignalStreak = idx == 3 || idx == 11
+        val streakPrimary = if (isCrimsonSignalStreak) signalCrimson else s.accentColor
+        val streakHighlight = if (isCrimsonSignalStreak) Color(0xFFFF7A85) else s.highlightColor
         drawLine(
             brush = Brush.horizontalGradient(
                 colors = listOf(
                     Color.Transparent,
-                    s.accentColor.copy(alpha = glow * 0.50f * brightness),
-                    s.highlightColor.copy(alpha = glow * 0.78f * brightness),
+                    streakPrimary.copy(alpha = glow * (if (isCrimsonSignalStreak) 0.46f else 0.50f) * brightness),
+                    streakHighlight.copy(alpha = glow * (if (isCrimsonSignalStreak) 0.72f else 0.78f) * brightness),
                     Color.Transparent
                 ),
                 startX = x,

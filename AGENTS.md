@@ -39,7 +39,7 @@ These were explicitly tried and removed during iterative device testing:
   - **Ocean:** Golden-hour sunset coast with gliding seabirds and turquoise swells. Sky touches (`normY < 0.45`) launch **gliding sunset seabirds** + soft distant seabird calls; sea touches (`normY >= 0.45`) paint **connected & curling turquoise-gold bioluminescent tide ribbons** + silky surf swells (**no dolphins** — removed to preserve the minimalist aesthetic).
   - **Thunderstorm:** Touch triggers **pure double-forked lightning bolts + sky flash** and rolling stereo thunder (**no ripple circles or fingertip ring**).
   - **Fireplace:** Taller 3-layer curling vertical flames; audio uses physically modeled **single-sample Dirac wood-fracture impulse clusters** + hollow resin pops + breathy lapping flames (do not replace crackles with filtered noise bursts).
-  - **Night Train:** Continuous steel wheel-on-rail roll + heavy low-Q bogie rail joints (**no ~540 Hz horse-hoof clicking**), gain-matched to the other 11 scenes; rich silhouetted sleeper train artwork.
+  - **Night Train:** Continuous steel wheel-on-rail roll + heavy low-Q bogie rail joints (**no ~540 Hz horse-hoof clicking**), gain-matched to the other 11 scenes; rich silhouetted sleeper train artwork with subtle ruby-red tail marker lantern, passing trackside crimson railway signal, and occasional ruby signal streaks.
   - **Soft Noise / Dark Noise:** Distinct color palettes (warm champagne-peach vs. obsidian-plum eclipse — never both purple).
 
 ---
