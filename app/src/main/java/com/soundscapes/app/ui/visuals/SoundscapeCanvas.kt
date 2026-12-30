@@ -1751,82 +1751,6 @@ private fun DrawScope.drawWaterfallVisual(
         }
     }
 
-    // Helper: painterly wine-crimson rainforest bud silhouette (3 tapered cupped petals anchored by a dark emerald calyx)
-    fun drawRainforestBud(
-        baseX: Float,
-        baseY: Float,
-        length: Float,
-        dirAngleRad: Float,
-        alpha: Float = 0.84f
-    ) {
-        val dirX = cos(dirAngleRad.toDouble()).toFloat()
-        val dirY = sin(dirAngleRad.toDouble()).toFloat()
-        val midX = baseX + dirX * length * 0.55f
-        val midY = baseY + dirY * length * 0.55f
-
-        // Very subtle shadowed crimson atmospheric wash so the bud melts into the humid canyon mist
-        drawGlowingOrb(
-            center = Offset(midX, midY),
-            radius = length * 1.45f,
-            color = Color(0xFF9E182B),
-            alpha = 0.10f * alpha
-        )
-
-        // 3 overlapping tapered lanceolate petals fanning gently from the stem base
-        val petalOffsets = floatArrayOf(-0.34f, 0.34f, 0f)
-        val petalScales = floatArrayOf(0.84f, 0.82f, 1.0f)
-        val petalAlphas = floatArrayOf(0.76f, 0.78f, 0.90f)
-        for (p in 0 until 3) {
-            val a = dirAngleRad + petalOffsets[p]
-            val pLen = length * petalScales[p]
-            val pWidth = pLen * (if (p == 2) 0.30f else 0.25f)
-            val ux = cos(a.toDouble()).toFloat()
-            val uy = sin(a.toDouble()).toFloat()
-            val nx = -uy
-            val ny = ux
-            val tipX = baseX + ux * pLen
-            val tipY = baseY + uy * pLen
-            val bellyX = baseX + ux * pLen * 0.44f
-            val bellyY = baseY + uy * pLen * 0.44f
-
-            val petalPath = Path().apply {
-                moveTo(baseX, baseY)
-                quadraticTo(bellyX + nx * pWidth, bellyY + ny * pWidth, tipX, tipY)
-                quadraticTo(bellyX - nx * pWidth, bellyY - ny * pWidth, baseX, baseY)
-                close()
-            }
-            val pAlpha = alpha * petalAlphas[p]
-            drawPath(
-                path = petalPath,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF470B17).copy(alpha = 0.92f * pAlpha),
-                        Color(0xFF9E1A30).copy(alpha = 0.88f * pAlpha),
-                        Color(0xFFD64556).copy(alpha = 0.82f * pAlpha)
-                    ),
-                    start = Offset(baseX, baseY),
-                    end = Offset(tipX, tipY)
-                )
-            )
-        }
-
-        // Small shadowed emerald calyx anchoring the bud organically to its vine or fern stem
-        val calyxTipX = baseX + dirX * length * 0.24f
-        val calyxTipY = baseY + dirY * length * 0.24f
-        val cnx = -dirY * length * 0.14f
-        val cny = dirX * length * 0.14f
-        val calyxPath = Path().apply {
-            moveTo(baseX - dirX * length * 0.08f, baseY - dirY * length * 0.08f)
-            lineTo(calyxTipX + cnx, calyxTipY + cny)
-            lineTo(baseX + dirX * length * 0.15f, baseY + dirY * length * 0.15f)
-            lineTo(calyxTipX - cnx, calyxTipY - cny)
-            close()
-        }
-        drawPath(calyxPath, Color(0xFF1A4F3B).copy(alpha = 0.90f * alpha))
-    }
-
-    val budBaseLen = w.coerceAtMost(h) * 0.026f
-
     // Swaying hanging rainforest vines draped down the misty canyon walls
     val vineAnchors = listOf(
         Triple(0.28f, 0.15f, 0.25f),
@@ -1876,26 +1800,6 @@ private fun DrawScope.drawWaterfallVisual(
                 )
             }
         }
-        // Subtle drooping wine-crimson rainforest buds swaying naturally along the outer vines
-        if (idx == 0 || idx == 3) {
-            val u1 = if (idx == 0) 0.56f else 0.50f
-            val u2 = if (idx == 0) 0.80f else 0.74f
-            val sideSign = if (idx == 0) -1f else 1f
-            drawRainforestBud(
-                baseX = vx + sway * u1 * u1,
-                baseY = vy + vLen * u1,
-                length = budBaseLen * 0.84f,
-                dirAngleRad = (PI.toFloat() * 0.5f) + sideSign * 0.34f - sway * 0.012f,
-                alpha = 0.80f
-            )
-            drawRainforestBud(
-                baseX = vx + sway * u2 * u2,
-                baseY = vy + vLen * u2,
-                length = budBaseLen * 0.64f,
-                dirAngleRad = (PI.toFloat() * 0.5f) - sideSign * 0.26f - sway * 0.014f,
-                alpha = 0.74f
-            )
-        }
     }
 
     // Arching cliff-top rainforest ferns framing both upper shoulders
@@ -1905,12 +1809,6 @@ private fun DrawScope.drawWaterfallVisual(
     drawFernFrond(w * 0.12f, h * 0.10f, 1f, w * 0.10f, h * 0.040f, fernSwayL * 0.8f, Color(0xFF3E9E72).copy(alpha = 0.78f))
     drawFernFrond(w * 0.76f, h * 0.13f, -1f, w * 0.11f, h * 0.045f, fernSwayR, Color(0xFF2E8560).copy(alpha = 0.85f))
     drawFernFrond(w * 0.88f, h * 0.09f, -1f, w * 0.10f, h * 0.040f, fernSwayR * 0.8f, Color(0xFF3E9E72).copy(alpha = 0.78f))
-
-    // Shadowed wine-crimson buds tucked directly into the upper fern roots
-    drawRainforestBud(w * 0.236f, h * 0.134f, budBaseLen * 0.90f, -0.45f + fernSwayL * 0.008f, alpha = 0.78f)
-    drawRainforestBud(w * 0.122f, h * 0.102f, budBaseLen * 0.78f, -0.62f + fernSwayL * 0.007f, alpha = 0.74f)
-    drawRainforestBud(w * 0.764f, h * 0.134f, budBaseLen * 0.88f, PI.toFloat() + 0.45f + fernSwayR * 0.008f, alpha = 0.78f)
-    drawRainforestBud(w * 0.878f, h * 0.094f, budBaseLen * 0.76f, PI.toFloat() + 0.62f + fernSwayR * 0.007f, alpha = 0.74f)
 
     // Delicate mossy rim highlights hugging the exact inner cliff contours
     val leftRim = Path().apply {
@@ -1975,12 +1873,6 @@ private fun DrawScope.drawWaterfallVisual(
     // Lower bank ferns framing the left & right plunge-pool corners
     drawFernFrond(w * 0.02f, poolTopY + h * 0.02f, 1f, w * 0.11f, h * 0.048f, fernSwayL * 0.9f, Color(0xFF2A7D59).copy(alpha = 0.86f))
     drawFernFrond(w * 0.98f, poolTopY + h * 0.02f, -1f, w * 0.11f, h * 0.048f, fernSwayR * 0.9f, Color(0xFF2A7D59).copy(alpha = 0.86f))
-
-    // Foreground painterly crimson buds rising subtly from both lower fern banks
-    drawRainforestBud(w * 0.042f, poolTopY + h * 0.024f, budBaseLen * 1.15f, -0.52f + fernSwayL * 0.010f, alpha = 0.84f)
-    drawRainforestBud(w * 0.082f, poolTopY + h * 0.046f, budBaseLen * 0.82f, -0.24f + fernSwayL * 0.008f, alpha = 0.76f)
-    drawRainforestBud(w * 0.958f, poolTopY + h * 0.024f, budBaseLen * 1.12f, PI.toFloat() + 0.52f + fernSwayR * 0.010f, alpha = 0.84f)
-    drawRainforestBud(w * 0.918f, poolTopY + h * 0.046f, budBaseLen * 0.80f, PI.toFloat() + 0.24f + fernSwayR * 0.008f, alpha = 0.76f)
 
     // 6. Expanding elliptical splash ripples radiating outward across the jade basin
     for (ring in 0..4) {
