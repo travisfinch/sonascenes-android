@@ -147,7 +147,7 @@ fun ImmersivePlayerScreen(
     // Clear fully faded trail points once the user finishes touching
     LaunchedEffect(activeTouchPointer, touchTrail.size) {
         if (activeTouchPointer == null && touchTrail.isNotEmpty()) {
-            delay(2500L)
+            delay(3800L)
             if (activeTouchPointer == null) {
                 touchTrail.clear()
             }
@@ -173,8 +173,8 @@ fun ImmersivePlayerScreen(
 
     fun appendTrailPoint(normX: Float, normY: Float, strength: Float) {
         val now = System.nanoTime()
-        touchTrail.removeAll { now - it.createdAtNanos > 2_400_000_000L }
-        if (touchTrail.size >= 22) {
+        touchTrail.removeAll { now - it.createdAtNanos > 3_700_000_000L }
+        if (touchTrail.size >= 48) {
             touchTrail.removeAt(0)
         }
         touchTrail.add(
@@ -223,6 +223,8 @@ fun ImmersivePlayerScreen(
                             val lastTrailPos = HashMap<PointerId, Offset>()
                             val lastAudioNanos = HashMap<PointerId, Long>()
                             val lastAudioPos = HashMap<PointerId, Offset>()
+                            val trailStepPx = 18.dp.toPx()
+                            val audioStepPx = 14.dp.toPx()
 
                             awaitPointerEventScope {
                                 try {
@@ -264,8 +266,8 @@ fun ImmersivePlayerScreen(
                                                 }
 
                                                 val prevTrailTime = lastTrailNanos[change.id] ?: 0L
-                                                if (now - prevTrailTime >= 50_000_000L || trailDist >= 24f) {
-                                                    val strength = (0.50f + (trailDist / 120f).coerceIn(0f, 0.40f))
+                                                if (now - prevTrailTime >= 55_000_000L || trailDist >= trailStepPx) {
+                                                    val strength = (0.50f + (trailDist / (trailStepPx * 4.5f)).coerceIn(0f, 0.40f))
                                                     appendTrailPoint(nx, ny, strength)
                                                     lastTrailNanos[change.id] = now
                                                     lastTrailPos[change.id] = pos
@@ -276,8 +278,8 @@ fun ImmersivePlayerScreen(
                                                 val audioElapsed = now - prevAudioTime
                                                 val audioDist = (pos - prevAudioPos).getDistance()
                                                 val singlePointerHoldPulse = event.changes.count { it.pressed } == 1 && audioElapsed >= 460_000_000L
-                                                if (audioElapsed >= 160_000_000L && (audioDist >= 18f || singlePointerHoldPulse)) {
-                                                    val intensity = (0.48f + (audioDist / 140f).coerceIn(0f, 0.38f))
+                                                if (audioElapsed >= 160_000_000L && (audioDist >= audioStepPx || singlePointerHoldPulse)) {
+                                                    val intensity = (0.48f + (audioDist / (audioStepPx * 5.5f)).coerceIn(0f, 0.38f))
                                                     latestOnSceneTouch(nx, ny, intensity)
                                                     lastAudioNanos[change.id] = now
                                                     lastAudioPos[change.id] = pos

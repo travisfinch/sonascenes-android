@@ -3327,6 +3327,11 @@ private fun DrawScope.drawSceneTouchOverlay(
     val w = size.width
     val h = size.height
     val minDim = w.coerceAtMost(h)
+    val dp = density.coerceAtLeast(1f)
+    val minDimDp = (minDim / dp).coerceAtLeast(1f)
+    // Boost touch feature scale on compact phone screens (~412dp tall) while keeping 10" tablets balanced
+    val phoneBoost = (620f / minDimDp).coerceIn(1.0f, 1.48f)
+    val touchDim = minDim * phoneBoost
 
     // Soft fingertip presence aura while actively pressed
     touchState.activePointer?.let { ptr ->
@@ -3349,21 +3354,21 @@ private fun DrawScope.drawSceneTouchOverlay(
         }
         drawGlowingOrb(
             center = Offset(cx, cy),
-            radius = minDim * 0.15f * pulse,
+            radius = touchDim * 0.15f * pulse,
             color = auraColor,
             alpha = 0.24f
         )
         if (s != Soundscape.THUNDERSTORM) {
             drawCircle(
                 color = auraColor.copy(alpha = 0.34f * pulse),
-                radius = minDim * 0.026f * pulse,
+                radius = touchDim * 0.028f * pulse,
                 center = Offset(cx, cy),
-                style = Stroke(width = 1.6f)
+                style = Stroke(width = 1.4f * dp)
             )
         }
     }
 
-    val maxAge = 2.35f
+    val maxAge = 3.60f
 
     // Connected flowing bioluminescent tide ribbon across consecutive Ocean sea-zone drag points
     if (s == Soundscape.OCEAN && touchState.trail.size >= 2) {
@@ -3373,7 +3378,7 @@ private fun DrawScope.drawSceneTouchOverlay(
             val b = trail[i]
             if (a.normY < 0.45f || b.normY < 0.45f) continue
             val dtNanos = b.createdAtNanos - a.createdAtNanos
-            if (dtNanos !in 1L..280_000_000L) continue
+            if (dtNanos !in 1L..340_000_000L) continue
 
             val ageA = ((nowNanos - a.createdAtNanos) / 1_000_000_000f).coerceAtLeast(0f)
             val ageB = ((nowNanos - b.createdAtNanos) / 1_000_000_000f).coerceAtLeast(0f)
@@ -3384,11 +3389,11 @@ private fun DrawScope.drawSceneTouchOverlay(
             val bx = b.normX.coerceIn(0f, 1f) * w
             val by = b.normY.coerceIn(0f, 1f) * h
             val segDist = Offset(bx - ax, by - ay).getDistance()
-            if (segDist > minDim * 0.34f || segDist < 2f) continue
+            if (segDist > touchDim * 0.42f || segDist < 2f) continue
 
             val avgNorm = (((ageA + ageB) * 0.5f) / maxAge).coerceIn(0f, 1f)
-            val segFade = (1f - avgNorm).pow(1.45f)
-            val sway = sin(t * 2.9 + i * 1.15).toFloat() * (6f + avgNorm * 14f)
+            val segFade = (1f - avgNorm).pow(1.30f)
+            val sway = sin(t * 2.9 + i * 1.15).toFloat() * (4f + avgNorm * 10f) * dp
             val midX = (ax + bx) * 0.5f
             val midY = (ay + by) * 0.5f + sway
 
@@ -3399,20 +3404,20 @@ private fun DrawScope.drawSceneTouchOverlay(
             // Wide soft bioluminescent aqua bloom
             drawPath(
                 path = ribbonPath,
-                color = Color(0xFF1EE8DA).copy(alpha = (0.26f * segFade).coerceIn(0f, 0.34f)),
-                style = Stroke(width = (26f - avgNorm * 12f).coerceAtLeast(8f), cap = StrokeCap.Round)
+                color = Color(0xFF1EE8DA).copy(alpha = (0.28f * segFade).coerceIn(0f, 0.36f)),
+                style = Stroke(width = ((17f - avgNorm * 8f) * dp).coerceAtLeast(5f * dp), cap = StrokeCap.Round)
             )
             // Luminous turquoise tide core
             drawPath(
                 path = ribbonPath,
-                color = Color(0xFF7DFFF6).copy(alpha = (0.58f * segFade).coerceIn(0f, 0.65f)),
-                style = Stroke(width = (9.5f - avgNorm * 5.0f).coerceAtLeast(2.4f), cap = StrokeCap.Round)
+                color = Color(0xFF7DFFF6).copy(alpha = (0.62f * segFade).coerceIn(0f, 0.70f)),
+                style = Stroke(width = ((6.4f - avgNorm * 3.4f) * dp).coerceAtLeast(1.8f * dp), cap = StrokeCap.Round)
             )
             // Delicate sunset-gold reflection thread along the wave crest
             drawPath(
                 path = ribbonPath,
-                color = Color(0xFFFFE4A8).copy(alpha = (0.46f * segFade).coerceIn(0f, 0.54f)),
-                style = Stroke(width = (2.6f - avgNorm * 1.4f).coerceAtLeast(0.9f), cap = StrokeCap.Round)
+                color = Color(0xFFFFE4A8).copy(alpha = (0.50f * segFade).coerceIn(0f, 0.58f)),
+                style = Stroke(width = ((1.9f - avgNorm * 1.0f) * dp).coerceAtLeast(0.75f * dp), cap = StrokeCap.Round)
             )
         }
     }
@@ -3421,8 +3426,8 @@ private fun DrawScope.drawSceneTouchOverlay(
         val ageSec = ((nowNanos - pt.createdAtNanos) / 1_000_000_000f).coerceAtLeast(0f)
         if (ageSec > maxAge) continue
         val normAge = (ageSec / maxAge).coerceIn(0f, 1f)
-        val fade = (1f - normAge).pow(1.45f)
-        val easeOut = 1f - (1f - normAge).pow(2.1f)
+        val fade = (1f - normAge).pow(1.30f)
+        val easeOut = 1f - (1f - normAge).pow(2.0f)
         val px = pt.normX.coerceIn(0f, 1f) * w
         val py = pt.normY.coerceIn(0f, 1f) * h
         val strength = pt.strength.coerceIn(0.35f, 1f)
@@ -3431,8 +3436,8 @@ private fun DrawScope.drawSceneTouchOverlay(
             Soundscape.FIREPLACE -> {
                 // Rising shower of swirling golden-amber hearth embers & warm bloom
                 drawGlowingOrb(
-                    center = Offset(px, py - easeOut * h * 0.05f),
-                    radius = minDim * (0.07f + easeOut * 0.08f) * strength,
+                    center = Offset(px, py - easeOut * h * 0.06f),
+                    radius = touchDim * (0.075f + easeOut * 0.085f) * strength,
                     color = Color(0xFFFF8833),
                     alpha = 0.28f * fade * strength
                 )
@@ -3440,21 +3445,21 @@ private fun DrawScope.drawSceneTouchOverlay(
                     val h1 = touchHash01(pt.createdAtNanos, i * 3)
                     val h2 = touchHash01(pt.createdAtNanos, i * 3 + 1)
                     val h3 = touchHash01(pt.createdAtNanos, i * 3 + 2)
-                    val rise = ageSec * h * (0.14f + h1 * 0.16f) * (0.75f + strength * 0.4f)
-                    val swirl = sin(ageSec * (3.2f + h2 * 2.8f) + h3 * 6.28f) * minDim * (0.022f + h2 * 0.032f)
-                    val driftX = (h1 - 0.5f) * minDim * 0.09f * easeOut + swirl
+                    val rise = ageSec * h * (0.12f + h1 * 0.14f) * (0.75f + strength * 0.4f)
+                    val swirl = sin(ageSec * (3.0f + h2 * 2.6f) + h3 * 6.28f) * touchDim * (0.022f + h2 * 0.032f)
+                    val driftX = (h1 - 0.5f) * touchDim * 0.10f * easeOut + swirl
                     val ex = px + driftX
                     val ey = py - rise
                     val emberColor = if (normAge < 0.35f) Color(0xFFFFF0B8) else if (h3 > 0.45f) Color(0xFFFFA73B) else Color(0xFFFF5C28)
-                    val r = (2.0f + h2 * 3.0f) * (1f - normAge * 0.55f)
+                    val r = (2.2f + h2 * 3.0f) * dp * (1f - normAge * 0.48f)
                     drawGlowingOrb(
                         center = Offset(ex, ey),
                         radius = r * 3.8f,
                         color = Color(0xFFFF7A29),
-                        alpha = 0.38f * fade
+                        alpha = 0.40f * fade
                     )
                     drawCircle(
-                        color = emberColor.copy(alpha = (0.92f * fade).coerceIn(0f, 1f)),
+                        color = emberColor.copy(alpha = (0.94f * fade).coerceIn(0f, 1f)),
                         radius = r,
                         center = Offset(ex, ey)
                     )
@@ -3465,41 +3470,49 @@ private fun DrawScope.drawSceneTouchOverlay(
                 // Swirling emerald-gold forest leaves drifting on the breeze + warm pollen motes
                 drawGlowingOrb(
                     center = Offset(px, py),
-                    radius = minDim * (0.09f + easeOut * 0.08f),
+                    radius = touchDim * (0.095f + easeOut * 0.085f),
                     color = Color(0xFFF6ECC0),
-                    alpha = 0.18f * fade
+                    alpha = 0.19f * fade
                 )
                 for (i in 0 until 5) {
                     val h1 = touchHash01(pt.createdAtNanos, i * 4)
                     val h2 = touchHash01(pt.createdAtNanos, i * 4 + 1)
                     val h3 = touchHash01(pt.createdAtNanos, i * 4 + 2)
                     val h4 = touchHash01(pt.createdAtNanos, i * 4 + 3)
-                    val lx = px + ageSec * w * (0.045f + h1 * 0.075f) + sin(ageSec * 2.6f + h2 * 6.28f) * 18f
-                    val ly = py + (h2 - 0.42f) * minDim * 0.12f * easeOut + ageSec * h * (0.02f + h3 * 0.035f) + cos(ageSec * 3.1f + h1 * 6.28f) * 12f
+                    val lx = px + ageSec * w * (0.042f + h1 * 0.068f) + sin(ageSec * 2.5f + h2 * 6.28f) * (14f * dp)
+                    val ly = py + (h2 - 0.42f) * touchDim * 0.13f * easeOut + ageSec * h * (0.018f + h3 * 0.032f) + cos(ageSec * 3.0f + h1 * 6.28f) * (9f * dp)
                     val leafColor = when {
-                        h4 < 0.45f -> Color(0xFF69B56B)
-                        h4 < 0.80f -> Color(0xFF9BD178)
-                        else -> Color(0xFFE7C96F)
+                        h4 < 0.45f -> Color(0xFF5FB863)
+                        h4 < 0.80f -> Color(0xFF9AD474)
+                        else -> Color(0xFFEBCB6B)
                     }
-                    val angleDeg = (h3 * 360f) + ageSec * (65f + h1 * 80f)
-                    val leafW = 10f + h2 * 7f
-                    val leafH = 4.5f + h3 * 2.8f
+                    val angleDeg = (h3 * 360f) + ageSec * (62f + h1 * 76f)
+                    val leafW = (13.5f + h2 * 9.5f) * dp * (0.85f + 0.25f * phoneBoost)
+                    val leafH = (6.4f + h3 * 4.2f) * dp * (0.85f + 0.25f * phoneBoost)
                     rotate(degrees = angleDeg, pivot = Offset(lx, ly)) {
                         drawOval(
-                            color = leafColor.copy(alpha = (0.82f * fade).coerceIn(0f, 0.85f)),
+                            color = leafColor.copy(alpha = (0.86f * fade).coerceIn(0f, 0.90f)),
                             topLeft = Offset(lx - leafW * 0.5f, ly - leafH * 0.5f),
                             size = Size(leafW, leafH)
+                        )
+                        // Subtle sunlit center leaf vein for crisp botanical definition at larger scale
+                        drawLine(
+                            color = Color(0xFFFFF8D8).copy(alpha = (0.36f * fade).coerceIn(0f, 0.42f)),
+                            start = Offset(lx - leafW * 0.34f, ly),
+                            end = Offset(lx + leafW * 0.34f, ly),
+                            strokeWidth = 0.9f * dp,
+                            cap = StrokeCap.Round
                         )
                     }
                 }
                 for (i in 0 until 3) {
                     val h1 = touchHash01(pt.createdAtNanos, 40 + i * 2)
                     val h2 = touchHash01(pt.createdAtNanos, 41 + i * 2)
-                    val mx = px + (h1 - 0.35f) * minDim * 0.14f * easeOut
-                    val my = py - ageSec * h * (0.05f + h2 * 0.06f)
+                    val mx = px + (h1 - 0.35f) * touchDim * 0.14f * easeOut
+                    val my = py - ageSec * h * (0.045f + h2 * 0.055f)
                     drawCircle(
-                        color = Color(0xFFFFF5C8).copy(alpha = (0.72f * fade).coerceIn(0f, 0.8f)),
-                        radius = 2.0f + h1 * 2.0f,
+                        color = Color(0xFFFFF5C8).copy(alpha = (0.76f * fade).coerceIn(0f, 0.84f)),
+                        radius = (2.1f + h1 * 2.0f) * dp,
                         center = Offset(mx, my)
                     )
                 }
@@ -3507,9 +3520,9 @@ private fun DrawScope.drawSceneTouchOverlay(
 
             Soundscape.NIGHT -> {
                 // Shimmering vertical Aurora Lullaby light pillar & starlight motes
-                val pillarHeight = h * (0.28f + 0.16f * strength) * (0.65f + 0.45f * easeOut)
-                val pillarWidth = minDim * (0.06f + 0.05f * easeOut)
-                val sway = sin(t * 1.8 + pt.normX * 8.0).toFloat() * minDim * 0.025f
+                val pillarHeight = h * (0.30f + 0.18f * strength) * (0.65f + 0.45f * easeOut)
+                val pillarWidth = touchDim * (0.068f + 0.055f * easeOut)
+                val sway = sin(t * 1.8 + pt.normX * 8.0).toFloat() * touchDim * 0.025f
                 val topY = (py - pillarHeight * 0.78f).coerceAtLeast(0f)
                 val bottomY = (py + pillarHeight * 0.22f).coerceAtMost(h)
                 val hueMix = touchHash01(pt.createdAtNanos, 1)
@@ -3519,8 +3532,8 @@ private fun DrawScope.drawSceneTouchOverlay(
                     brush = Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            upperColor.copy(alpha = 0.28f * fade * strength),
-                            coreColor.copy(alpha = 0.42f * fade * strength),
+                            upperColor.copy(alpha = 0.30f * fade * strength),
+                            coreColor.copy(alpha = 0.44f * fade * strength),
                             Color.Transparent
                         ),
                         startY = topY,
@@ -3532,12 +3545,12 @@ private fun DrawScope.drawSceneTouchOverlay(
                 for (i in 0 until 4) {
                     val h1 = touchHash01(pt.createdAtNanos, 10 + i * 2)
                     val h2 = touchHash01(pt.createdAtNanos, 11 + i * 2)
-                    val sx = px + sway + (h1 - 0.5f) * minDim * 0.14f * easeOut
-                    val sy = py - ageSec * h * (0.08f + h2 * 0.12f)
+                    val sx = px + sway + (h1 - 0.5f) * touchDim * 0.14f * easeOut
+                    val sy = py - ageSec * h * (0.065f + h2 * 0.10f)
                     val twinkle = 0.55f + 0.45f * sin(t * 7.5 + i * 2.1).toFloat()
                     drawCircle(
-                        color = Color(0xFFE4FFF8).copy(alpha = (0.85f * fade * twinkle).coerceIn(0f, 0.9f)),
-                        radius = 1.8f + h2 * 2.2f,
+                        color = Color(0xFFE4FFF8).copy(alpha = (0.86f * fade * twinkle).coerceIn(0f, 0.92f)),
+                        radius = (1.9f + h2 * 2.3f) * dp,
                         center = Offset(sx, sy)
                     )
                 }
@@ -3548,7 +3561,7 @@ private fun DrawScope.drawSceneTouchOverlay(
                     // SKY ZONE: Graceful gliding sunset seabird(s) sweeping across the golden horizon
                     drawGlowingOrb(
                         center = Offset(px, py),
-                        radius = minDim * (0.07f + easeOut * 0.06f),
+                        radius = touchDim * (0.075f + easeOut * 0.065f),
                         color = Color(0xFFFFDF9B),
                         alpha = 0.24f * fade
                     )
@@ -3561,17 +3574,17 @@ private fun DrawScope.drawSceneTouchOverlay(
                         for (b in 0 until birdCount) {
                             val bOffsetAge = (ageSec - b * 0.14f).coerceAtLeast(0f)
                             val bNorm = (bOffsetAge / maxAge).coerceIn(0f, 1f)
-                            val bFade = (1f - bNorm).pow(1.25f) * (bOffsetAge / 0.16f).coerceIn(0f, 1f)
+                            val bFade = (1f - bNorm).pow(1.20f) * (bOffsetAge / 0.16f).coerceIn(0f, 1f)
                             if (bFade <= 0.01f) continue
 
-                            val scale = if (b == 0) 1.0f else 0.72f
-                            val startX = px - baseDir * b * minDim * 0.032f
-                            val startY = py + b * minDim * 0.022f
-                            val bx = startX + baseDir * bOffsetAge * w * (0.115f + h2 * 0.055f) * scale
-                            val by = startY - bOffsetAge * h * (0.042f + h1 * 0.025f) +
-                                sin(bOffsetAge * 2.6f + b * 1.9f) * minDim * 0.014f
+                            val scale = if (b == 0) 1.0f else 0.74f
+                            val startX = px - baseDir * b * touchDim * 0.034f
+                            val startY = py + b * touchDim * 0.024f
+                            val bx = startX + baseDir * bOffsetAge * w * (0.105f + h2 * 0.050f) * scale
+                            val by = startY - bOffsetAge * h * (0.036f + h1 * 0.022f) +
+                                sin(bOffsetAge * 2.6f + b * 1.9f) * touchDim * 0.015f
 
-                            val wingSpan = minDim * (0.032f + h2 * 0.012f) * scale * (0.85f + 0.2f * (1f - bNorm))
+                            val wingSpan = touchDim * (0.038f + h2 * 0.014f) * scale * (0.88f + 0.2f * (1f - bNorm))
                             val flap = sin(bOffsetAge * (6.2f + b * 0.8f) + h1 * 6.28f)
                             val wingLift = wingSpan * (0.30f + 0.36f * flap)
                             val tipDrop = wingSpan * (0.12f - 0.34f * flap)
@@ -3594,20 +3607,20 @@ private fun DrawScope.drawSceneTouchOverlay(
                             // Warm sunset golden rim glow behind wings
                             drawPath(
                                 path = wingPath,
-                                color = Color(0xFFFFD691).copy(alpha = (0.48f * bFade).coerceIn(0f, 0.55f)),
-                                style = Stroke(width = 5.2f * scale, cap = StrokeCap.Round)
+                                color = Color(0xFFFFD691).copy(alpha = (0.50f * bFade).coerceIn(0f, 0.58f)),
+                                style = Stroke(width = 3.4f * dp * scale, cap = StrokeCap.Round)
                             )
                             // Crisp twilight seabird silhouette
                             drawPath(
                                 path = wingPath,
-                                color = Color(0xFF281C2E).copy(alpha = (0.88f * bFade).coerceIn(0f, 0.92f)),
-                                style = Stroke(width = 2.8f * scale, cap = StrokeCap.Round)
+                                color = Color(0xFF281C2E).copy(alpha = (0.90f * bFade).coerceIn(0f, 0.94f)),
+                                style = Stroke(width = 1.9f * dp * scale, cap = StrokeCap.Round)
                             )
                             // Delicate golden sun-kissed upper edge
                             drawPath(
                                 path = wingPath,
-                                color = Color(0xFFFFEAB8).copy(alpha = (0.62f * bFade).coerceIn(0f, 0.7f)),
-                                style = Stroke(width = 1.2f * scale, cap = StrokeCap.Round)
+                                color = Color(0xFFFFEAB8).copy(alpha = (0.64f * bFade).coerceIn(0f, 0.72f)),
+                                style = Stroke(width = 0.85f * dp * scale, cap = StrokeCap.Round)
                             )
                         }
                     }
@@ -3615,11 +3628,11 @@ private fun DrawScope.drawSceneTouchOverlay(
                     for (i in 0 until 3) {
                         val s1 = touchHash01(pt.createdAtNanos, 24 + i * 2)
                         val s2 = touchHash01(pt.createdAtNanos, 25 + i * 2)
-                        val sx = px + (s1 - 0.5f) * minDim * 0.14f * easeOut
-                        val sy = py - ageSec * h * (0.03f + s2 * 0.04f)
+                        val sx = px + (s1 - 0.5f) * touchDim * 0.14f * easeOut
+                        val sy = py - ageSec * h * (0.028f + s2 * 0.036f)
                         drawCircle(
-                            color = Color(0xFFFFF0C8).copy(alpha = (0.68f * fade).coerceIn(0f, 0.75f)),
-                            radius = 1.6f + s1 * 1.8f,
+                            color = Color(0xFFFFF0C8).copy(alpha = (0.72f * fade).coerceIn(0f, 0.80f)),
+                            radius = (1.8f + s1 * 1.9f) * dp,
                             center = Offset(sx, sy)
                         )
                     }
@@ -3632,26 +3645,26 @@ private fun DrawScope.drawSceneTouchOverlay(
                     // Luminous underwater bioluminescent bloom catching sunset gold
                     drawGlowingOrb(
                         center = Offset(px, py),
-                        radius = minDim * (0.075f + easeOut * 0.095f) * (0.85f + strength * 0.28f),
+                        radius = touchDim * (0.080f + easeOut * 0.100f) * (0.85f + strength * 0.28f),
                         color = Color(0xFF22EBD9),
-                        alpha = 0.25f * fade
+                        alpha = 0.26f * fade
                     )
                     drawGlowingOrb(
-                        center = Offset(px, py - minDim * 0.01f),
-                        radius = minDim * (0.045f + easeOut * 0.055f),
+                        center = Offset(px, py - touchDim * 0.01f),
+                        radius = touchDim * (0.048f + easeOut * 0.058f),
                         color = Color(0xFFFFDE9A),
-                        alpha = 0.16f * fade
+                        alpha = 0.17f * fade
                     )
 
                     // Two graceful curling bioluminescent wave ribbons unfurling along the water plane
                     for (ribbon in 0..1) {
                         val rAge = (normAge - ribbon * 0.09f).coerceIn(0f, 1f)
                         if (rAge <= 0f) continue
-                        val rFade = (1f - rAge).pow(1.42f)
+                        val rFade = (1f - rAge).pow(1.30f)
                         val rEase = 1f - (1f - rAge).pow(2.0f)
-                        val span = minDim * (0.055f + rEase * (0.17f + ribbon * 0.05f)) * (0.80f + strength * 0.35f)
-                        val yShift = (if (ribbon == 0) -1f else 1f) * minDim * (0.010f + rEase * 0.022f)
-                        val curlAmp = minDim * (0.014f + h2 * 0.014f) * (1f - rAge * 0.35f) * (if (ribbon == 0) 1f else -1f)
+                        val span = touchDim * (0.060f + rEase * (0.18f + ribbon * 0.05f)) * (0.80f + strength * 0.35f)
+                        val yShift = (if (ribbon == 0) -1f else 1f) * touchDim * (0.011f + rEase * 0.024f)
+                        val curlAmp = touchDim * (0.015f + h2 * 0.015f) * (1f - rAge * 0.35f) * (if (ribbon == 0) 1f else -1f)
                         val phaseWave = sin(t * 2.8 + h1 * 6.28f + ribbon * 2.1f).toFloat()
 
                         val wavePath = Path().apply {
@@ -3672,22 +3685,22 @@ private fun DrawScope.drawSceneTouchOverlay(
                         // Soft glowing cyan-aqua tide halo
                         drawPath(
                             path = wavePath,
-                            color = Color(0xFF1BEAD9).copy(alpha = (0.30f * rFade).coerceIn(0f, 0.36f)),
-                            style = Stroke(width = (14f - rAge * 7f).coerceAtLeast(4f), cap = StrokeCap.Round)
+                            color = Color(0xFF1BEAD9).copy(alpha = (0.32f * rFade).coerceIn(0f, 0.38f)),
+                            style = Stroke(width = ((9.5f - rAge * 4.5f) * dp).coerceAtLeast(3.0f * dp), cap = StrokeCap.Round)
                         )
                         // Bright bioluminescent seafoam ribbon core
                         drawPath(
                             path = wavePath,
-                            color = if (ribbon == 0) Color(0xFF7BFFF4).copy(alpha = (0.68f * rFade).coerceIn(0f, 0.74f))
-                            else Color(0xFF56E4F0).copy(alpha = (0.54f * rFade).coerceIn(0f, 0.60f)),
-                            style = Stroke(width = (4.2f - rAge * 2.4f).coerceAtLeast(1.2f), cap = StrokeCap.Round)
+                            color = if (ribbon == 0) Color(0xFF7BFFF4).copy(alpha = (0.70f * rFade).coerceIn(0f, 0.78f))
+                            else Color(0xFF56E4F0).copy(alpha = (0.56f * rFade).coerceIn(0f, 0.64f)),
+                            style = Stroke(width = ((3.1f - rAge * 1.7f) * dp).coerceAtLeast(1.0f * dp), cap = StrokeCap.Round)
                         )
                         // Subtle sunset-gold specular highlight kissing the upper crest
                         if (ribbon == 0) {
                             drawPath(
                                 path = wavePath,
-                                color = Color(0xFFFFE5A6).copy(alpha = (0.58f * rFade).coerceIn(0f, 0.65f)),
-                                style = Stroke(width = (1.7f - rAge * 0.9f).coerceAtLeast(0.7f), cap = StrokeCap.Round)
+                                color = Color(0xFFFFE5A6).copy(alpha = (0.60f * rFade).coerceIn(0f, 0.68f)),
+                                style = Stroke(width = ((1.3f - rAge * 0.65f) * dp).coerceAtLeast(0.6f * dp), cap = StrokeCap.Round)
                             )
                         }
                     }
@@ -3698,22 +3711,22 @@ private fun DrawScope.drawSceneTouchOverlay(
                         val sh2 = touchHash01(pt.createdAtNanos, 25 + i * 3)
                         val sh3 = touchHash01(pt.createdAtNanos, 26 + i * 3)
                         val dir = if (sh1 > 0.5f) 1f else -1f
-                        val driftX = dir * minDim * (0.03f + easeOut * (0.11f + sh2 * 0.09f))
-                        val driftY = (sh3 - 0.5f) * minDim * 0.065f * easeOut +
-                            sin(ageSec * (3.2f + sh2 * 2.0f) + sh1 * 6.28f) * 7f
+                        val driftX = dir * touchDim * (0.032f + easeOut * (0.12f + sh2 * 0.095f))
+                        val driftY = (sh3 - 0.5f) * touchDim * 0.070f * easeOut +
+                            sin(ageSec * (3.2f + sh2 * 2.0f) + sh1 * 6.28f) * (5f * dp)
                         val twinkle = 0.45f + 0.55f * sin(t * 11.5 + i * 2.2 + h3 * 6.28f).toFloat()
-                        val sparkAlpha = (0.88f * fade * twinkle).coerceIn(0f, 0.92f)
+                        val sparkAlpha = (0.90f * fade * twinkle).coerceIn(0f, 0.94f)
                         val sparkColor = when {
                             i % 3 == 0 -> Color(0xFFFFE8AA)
                             i % 2 == 0 -> Color(0xFF8CFFF6)
                             else -> Color(0xFF39F4E8)
                         }
-                        val r = (1.6f + sh2 * 2.0f) * (1f - normAge * 0.35f)
+                        val r = (1.8f + sh2 * 2.2f) * dp * (1f - normAge * 0.32f)
                         drawGlowingOrb(
                             center = Offset(px + driftX, py + driftY),
                             radius = r * 3.6f,
                             color = sparkColor,
-                            alpha = 0.28f * sparkAlpha
+                            alpha = 0.30f * sparkAlpha
                         )
                         drawCircle(
                             color = sparkColor.copy(alpha = sparkAlpha),
@@ -3727,13 +3740,13 @@ private fun DrawScope.drawSceneTouchOverlay(
             Soundscape.THUNDERSTORM -> {
                 // Pure lightning-only touch effect: forked lightning bolts + atmospheric sky flash
                 val strike = strength >= 0.68f || touchHash01(pt.createdAtNanos, 90) > 0.62f
-                if (strike && ageSec < 0.48f) {
-                    val boltEnv = ((1f - ageSec / 0.48f).pow(1.6f) * (0.68f + 0.32f * sin(ageSec * 52f))).coerceIn(0f, 1f)
+                if (strike && ageSec < 0.54f) {
+                    val boltEnv = ((1f - ageSec / 0.54f).pow(1.5f) * (0.68f + 0.32f * sin(ageSec * 52f))).coerceIn(0f, 1f)
                     drawGlowingOrb(
                         center = Offset(px, (py * 0.42f).coerceAtLeast(h * 0.12f)),
-                        radius = minDim * 0.42f,
+                        radius = touchDim * 0.44f,
                         color = Color(0xFFC8DFFF),
-                        alpha = 0.30f * boltEnv
+                        alpha = 0.32f * boltEnv
                     )
                     val boltPath = Path()
                     var bx = px + (touchHash01(pt.createdAtNanos, 91) - 0.5f) * w * 0.06f
@@ -3745,7 +3758,7 @@ private fun DrawScope.drawSceneTouchOverlay(
                     var branchStartB: Offset? = null
                     for (step in 1..steps) {
                         val frac = step.toFloat() / steps
-                        val jitter = (touchHash01(pt.createdAtNanos, 100 + step) - 0.5f) * minDim * 0.095f
+                        val jitter = (touchHash01(pt.createdAtNanos, 100 + step) - 0.5f) * touchDim * 0.095f
                         bx = px * frac + bx * (1f - frac) + jitter * (1f - frac * 0.38f)
                         by = targetY * frac
                         boltPath.lineTo(bx, by)
@@ -3754,41 +3767,41 @@ private fun DrawScope.drawSceneTouchOverlay(
                     }
                     drawPath(
                         path = boltPath,
-                        color = Color(0xFF9AC2FF).copy(alpha = 0.58f * boltEnv),
-                        style = Stroke(width = 8.0f, cap = StrokeCap.Round)
+                        color = Color(0xFF9AC2FF).copy(alpha = 0.60f * boltEnv),
+                        style = Stroke(width = 5.4f * dp, cap = StrokeCap.Round)
                     )
                     drawPath(
                         path = boltPath,
                         color = Color(0xFFF5FAFF).copy(alpha = 0.96f * boltEnv),
-                        style = Stroke(width = 2.8f, cap = StrokeCap.Round)
+                        style = Stroke(width = 2.0f * dp, cap = StrokeCap.Round)
                     )
                     val dirA = if (touchHash01(pt.createdAtNanos, 120) > 0.5f) 1f else -1f
                     branchStartA?.let { bStart ->
                         val fork = Path().apply {
                             moveTo(bStart.x, bStart.y)
-                            val midX = bStart.x + dirA * minDim * 0.055f
-                            val midY = bStart.y + minDim * 0.075f
+                            val midX = bStart.x + dirA * touchDim * 0.055f
+                            val midY = bStart.y + touchDim * 0.075f
                             lineTo(midX, midY)
-                            lineTo(midX + dirA * minDim * 0.048f, midY + minDim * 0.085f)
+                            lineTo(midX + dirA * touchDim * 0.048f, midY + touchDim * 0.085f)
                         }
                         drawPath(
                             path = fork,
-                            color = Color(0xFFE6F1FF).copy(alpha = 0.76f * boltEnv),
-                            style = Stroke(width = 1.9f, cap = StrokeCap.Round)
+                            color = Color(0xFFE6F1FF).copy(alpha = 0.78f * boltEnv),
+                            style = Stroke(width = 1.4f * dp, cap = StrokeCap.Round)
                         )
                     }
                     branchStartB?.let { bStart ->
                         val fork = Path().apply {
                             moveTo(bStart.x, bStart.y)
-                            val midX = bStart.x - dirA * minDim * 0.045f
-                            val midY = bStart.y + minDim * 0.06f
+                            val midX = bStart.x - dirA * touchDim * 0.045f
+                            val midY = bStart.y + touchDim * 0.06f
                             lineTo(midX, midY)
-                            lineTo(midX - dirA * minDim * 0.038f, midY + minDim * 0.07f)
+                            lineTo(midX - dirA * touchDim * 0.038f, midY + touchDim * 0.07f)
                         }
                         drawPath(
                             path = fork,
-                            color = Color(0xFFDCEBFF).copy(alpha = 0.62f * boltEnv),
-                            style = Stroke(width = 1.5f, cap = StrokeCap.Round)
+                            color = Color(0xFFDCEBFF).copy(alpha = 0.64f * boltEnv),
+                            style = Stroke(width = 1.1f * dp, cap = StrokeCap.Round)
                         )
                     }
                 }
@@ -3798,7 +3811,7 @@ private fun DrawScope.drawSceneTouchOverlay(
                 // Darting gold dragonflies with shimmering glitter mist trails through the rainforest gorge
                 drawGlowingOrb(
                     center = Offset(px, py),
-                    radius = minDim * (0.065f + easeOut * 0.06f),
+                    radius = touchDim * (0.070f + easeOut * 0.065f),
                     color = Color(0xFFFFDE7A),
                     alpha = 0.22f * fade
                 )
@@ -3809,20 +3822,16 @@ private fun DrawScope.drawSceneTouchOverlay(
                     for (d in 0 until count) {
                         val dfAge = (ageSec - d * 0.12f).coerceAtLeast(0f)
                         val dfNorm = (dfAge / maxAge).coerceIn(0f, 1f)
-                        val dfFade = (1f - dfNorm).pow(1.28f) * (dfAge / 0.14f).coerceIn(0f, 1f)
+                        val dfFade = (1f - dfNorm).pow(1.22f) * (dfAge / 0.14f).coerceIn(0f, 1f)
                         if (dfFade <= 0.01f) continue
 
                         val h1 = touchHash01(pt.createdAtNanos, 31 + d * 4)
                         val h2 = touchHash01(pt.createdAtNanos, 32 + d * 4)
                         val h3 = touchHash01(pt.createdAtNanos, 33 + d * 4)
-                        val dir = if (d == 0) {
-                            if (pt.normX > 0.65f) -1f else if (pt.normX < 0.35f) 1f else if (h1 > 0.5f) 1f else -1f
-                        } else {
-                            if (pt.normX > 0.65f) -1f else if (pt.normX < 0.35f) 1f else if (h1 > 0.5f) -1f else 1f
-                        }
+                        val dir = if (pt.normX > 0.65f) -1f else if (pt.normX < 0.35f) 1f else if (h1 > 0.5f) 1f else -1f
 
-                        val speedX = minDim * (0.15f + h2 * 0.10f)
-                        val liftY = minDim * (0.055f + h3 * 0.065f)
+                        val speedX = touchDim * (0.135f + h2 * 0.090f)
+                        val liftY = touchDim * (0.048f + h3 * 0.056f)
                         val weaveFreqX = 2.9f + h3 * 1.5f
                         val weaveFreqY = 2.4f + h2 * 1.7f
                         val phaseA = h1 * 6.283f
@@ -3830,9 +3839,9 @@ private fun DrawScope.drawSceneTouchOverlay(
 
                         fun posAt(a: Float): Offset {
                             val x = px + dir * speedX * a +
-                                sin(a * weaveFreqX + phaseA) * minDim * 0.044f * a.coerceAtMost(1.35f)
+                                sin(a * weaveFreqX + phaseA) * touchDim * 0.044f * a.coerceAtMost(1.55f)
                             val y = py - liftY * a +
-                                cos(a * weaveFreqY + phaseB) * minDim * 0.036f * a.coerceAtMost(1.35f)
+                                cos(a * weaveFreqY + phaseB) * touchDim * 0.036f * a.coerceAtMost(1.55f)
                             return Offset(x, y)
                         }
 
@@ -3842,26 +3851,26 @@ private fun DrawScope.drawSceneTouchOverlay(
                         val vy = cur.y - prev.y
                         val angleDeg = (atan2(vy.toDouble(), vx.toDouble()) * (180.0 / PI)).toFloat()
 
-                        // Shimmering gold glitter mist trail behind each dragonfly
-                        for (k in 1..11) {
-                            val tBack = dfAge - k * 0.082f
+                        // Longer shimmering gold glitter mist trail behind each dragonfly
+                        for (k in 1..16) {
+                            val tBack = dfAge - k * 0.095f
                             if (tBack < 0f) continue
-                            val trailFrac = 1f - k / 12f
+                            val trailFrac = 1f - k / 17f
                             val tp = posAt(tBack)
-                            val jitterH = touchHash01(pt.createdAtNanos, 160 + d * 20 + k)
-                            val mx = tp.x + (jitterH - 0.5f) * 14f * (1f - trailFrac)
-                            val my = tp.y + k * 2.4f + (touchHash01(pt.createdAtNanos, 180 + k) - 0.5f) * 10f
+                            val jitterH = touchHash01(pt.createdAtNanos, 160 + d * 24 + k)
+                            val mx = tp.x + (jitterH - 0.5f) * (9f * dp) * (1f - trailFrac)
+                            val my = tp.y + k * (1.6f * dp) + (touchHash01(pt.createdAtNanos, 180 + k) - 0.5f) * (6.5f * dp)
                             val twinkle = 0.48f + 0.52f * sin(t * 14.5 + k * 2.1 + phaseA).toFloat()
-                            val moteAlpha = (dfFade * trailFrac * twinkle * 0.92f).coerceIn(0f, 0.95f)
-                            val moteR = (1.5f + trailFrac * 2.1f) * (0.75f + 0.35f * twinkle)
+                            val moteAlpha = (dfFade * trailFrac * twinkle * 0.94f).coerceIn(0f, 0.96f)
+                            val moteR = (1.5f + trailFrac * 2.2f) * dp * (0.78f + 0.32f * twinkle)
 
                             // Soft warm golden mist haze around trail motes
                             if (k % 2 == 1) {
                                 drawGlowingOrb(
                                     center = Offset(mx, my),
-                                    radius = moteR * 4.4f,
+                                    radius = moteR * 4.2f,
                                     color = Color(0xFFFFD86B),
-                                    alpha = 0.24f * moteAlpha
+                                    alpha = 0.25f * moteAlpha
                                 )
                             }
                             drawCircle(
@@ -3872,26 +3881,26 @@ private fun DrawScope.drawSceneTouchOverlay(
                             )
                             // Crisp 4-point star glitter glint on brightest mist motes
                             if (k % 2 == 0 && twinkle > 0.65f) {
-                                val arm = moteR * 2.5f
+                                val arm = moteR * 2.4f
                                 drawLine(
-                                    color = Color(0xFFFFF8D6).copy(alpha = moteAlpha * 0.85f),
+                                    color = Color(0xFFFFF8D6).copy(alpha = moteAlpha * 0.86f),
                                     start = Offset(mx - arm, my),
                                     end = Offset(mx + arm, my),
-                                    strokeWidth = 1.15f,
+                                    strokeWidth = 0.85f * dp,
                                     cap = StrokeCap.Round
                                 )
                                 drawLine(
-                                    color = Color(0xFFFFF8D6).copy(alpha = moteAlpha * 0.85f),
+                                    color = Color(0xFFFFF8D6).copy(alpha = moteAlpha * 0.86f),
                                     start = Offset(mx, my - arm),
                                     end = Offset(mx, my + arm),
-                                    strokeWidth = 1.15f,
+                                    strokeWidth = 0.85f * dp,
                                     cap = StrokeCap.Round
                                 )
                             }
                         }
 
                         // Sculpted iridescent gold dragonfly oriented along flight vector
-                        val dfSize = minDim * (0.025f + h2 * 0.008f) * (if (d == 0) 1.0f else 0.82f)
+                        val dfSize = touchDim * (0.032f + h2 * 0.010f) * (if (d == 0) 1.0f else 0.84f)
                         val wingFlutter = 0.64f + 0.36f * sin(dfAge * 44f + phaseB)
                         withTransform({
                             translate(left = cur.x, top = cur.y)
@@ -3902,42 +3911,42 @@ private fun DrawScope.drawSceneTouchOverlay(
                                 center = Offset.Zero,
                                 radius = dfSize * 2.2f,
                                 color = Color(0xFFFFD866),
-                                alpha = 0.34f * dfFade
+                                alpha = 0.35f * dfFade
                             )
 
                             // Two pairs of shimmering translucent pale-gold wings
                             val foreLen = dfSize * 1.28f * wingFlutter
-                            val foreW = dfSize * 0.32f
-                            val hindLen = dfSize * 1.05f * (1.12f - wingFlutter * 0.30f)
-                            val hindW = dfSize * 0.28f
+                            val foreW = dfSize * 0.34f
+                            val hindLen = dfSize * 1.06f * (1.12f - wingFlutter * 0.30f)
+                            val hindW = dfSize * 0.30f
 
                             for (side in listOf(-1f, 1f)) {
                                 // Forewing (swept slightly forward)
                                 rotate(degrees = side * 66f, pivot = Offset(dfSize * 0.16f, 0f)) {
                                     drawOval(
-                                        color = Color(0xFFFFF4C8).copy(alpha = (0.48f * dfFade).coerceIn(0f, 0.56f)),
+                                        color = Color(0xFFFFF4C8).copy(alpha = (0.50f * dfFade).coerceIn(0f, 0.58f)),
                                         topLeft = Offset(dfSize * 0.16f, -foreW * 0.5f),
                                         size = Size(foreLen, foreW)
                                     )
                                     drawOval(
-                                        color = Color(0xFFFFE080).copy(alpha = (0.72f * dfFade).coerceIn(0f, 0.80f)),
+                                        color = Color(0xFFFFE080).copy(alpha = (0.74f * dfFade).coerceIn(0f, 0.82f)),
                                         topLeft = Offset(dfSize * 0.16f, -foreW * 0.5f),
                                         size = Size(foreLen, foreW),
-                                        style = Stroke(width = 1.1f)
+                                        style = Stroke(width = 0.85f * dp)
                                     )
                                 }
                                 // Hindwing (swept slightly back)
                                 rotate(degrees = side * 104f, pivot = Offset(dfSize * 0.02f, 0f)) {
                                     drawOval(
-                                        color = Color(0xFFFFEEB0).copy(alpha = (0.42f * dfFade).coerceIn(0f, 0.50f)),
+                                        color = Color(0xFFFFEEB0).copy(alpha = (0.44f * dfFade).coerceIn(0f, 0.52f)),
                                         topLeft = Offset(dfSize * 0.02f, -hindW * 0.5f),
                                         size = Size(hindLen, hindW)
                                     )
                                     drawOval(
-                                        color = Color(0xFFFFD66B).copy(alpha = (0.65f * dfFade).coerceIn(0f, 0.72f)),
+                                        color = Color(0xFFFFD66B).copy(alpha = (0.68f * dfFade).coerceIn(0f, 0.76f)),
                                         topLeft = Offset(dfSize * 0.02f, -hindW * 0.5f),
                                         size = Size(hindLen, hindW),
-                                        style = Stroke(width = 1.0f)
+                                        style = Stroke(width = 0.80f * dp)
                                     )
                                 }
                             }
@@ -3946,8 +3955,8 @@ private fun DrawScope.drawSceneTouchOverlay(
                             drawLine(
                                 brush = Brush.horizontalGradient(
                                     colors = listOf(
-                                        Color(0xFFC9851E).copy(alpha = 0.86f * dfFade),
-                                        Color(0xFFF6BE44).copy(alpha = 0.94f * dfFade),
+                                        Color(0xFFC9851E).copy(alpha = 0.88f * dfFade),
+                                        Color(0xFFF6BE44).copy(alpha = 0.96f * dfFade),
                                         Color(0xFFFFF0A8).copy(alpha = 0.98f * dfFade)
                                     ),
                                     startX = -dfSize * 1.35f,
@@ -3955,18 +3964,18 @@ private fun DrawScope.drawSceneTouchOverlay(
                                 ),
                                 start = Offset(-dfSize * 1.35f, 0f),
                                 end = Offset(dfSize * 0.25f, 0f),
-                                strokeWidth = (dfSize * 0.16f).coerceAtLeast(2.2f),
+                                strokeWidth = (dfSize * 0.17f).coerceAtLeast(1.8f * dp),
                                 cap = StrokeCap.Round
                             )
                             // Gleaming golden thorax & head highlight
                             drawOval(
-                                color = Color(0xFFFFCE54).copy(alpha = (0.95f * dfFade).coerceIn(0f, 1f)),
-                                topLeft = Offset(-dfSize * 0.04f, -dfSize * 0.16f),
-                                size = Size(dfSize * 0.44f, dfSize * 0.32f)
+                                color = Color(0xFFFFCE54).copy(alpha = (0.96f * dfFade).coerceIn(0f, 1f)),
+                                topLeft = Offset(-dfSize * 0.04f, -dfSize * 0.17f),
+                                size = Size(dfSize * 0.45f, dfSize * 0.34f)
                             )
                             drawCircle(
-                                color = Color(0xFFFFFBE2).copy(alpha = (0.96f * dfFade).coerceIn(0f, 1f)),
-                                radius = (dfSize * 0.14f).coerceAtLeast(2.0f),
+                                color = Color(0xFFFFFBE2).copy(alpha = (0.98f * dfFade).coerceIn(0f, 1f)),
+                                radius = (dfSize * 0.15f).coerceAtLeast(1.6f * dp),
                                 center = Offset(dfSize * 0.44f, 0f)
                             )
                         }
@@ -3976,12 +3985,12 @@ private fun DrawScope.drawSceneTouchOverlay(
                     for (i in 0 until 5) {
                         val h1 = touchHash01(pt.createdAtNanos, 34 + i * 2)
                         val h2 = touchHash01(pt.createdAtNanos, 35 + i * 2)
-                        val gx = px + (h1 - 0.5f) * minDim * 0.11f * easeOut
-                        val gy = py + (h2 - 0.45f) * minDim * 0.08f * easeOut + ageSec * 14f
+                        val gx = px + (h1 - 0.5f) * touchDim * 0.11f * easeOut
+                        val gy = py + (h2 - 0.45f) * touchDim * 0.08f * easeOut + ageSec * (10f * dp)
                         val tw = 0.5f + 0.5f * sin(t * 12.0 + i * 2.4 + h1 * 8.0).toFloat()
                         drawCircle(
-                            color = Color(0xFFFFEB9C).copy(alpha = (0.82f * fade * tw).coerceIn(0f, 0.88f)),
-                            radius = 1.6f + h2 * 1.8f,
+                            color = Color(0xFFFFEB9C).copy(alpha = (0.85f * fade * tw).coerceIn(0f, 0.90f)),
+                            radius = (1.8f + h2 * 2.1f) * dp,
                             center = Offset(gx, gy)
                         )
                     }
@@ -3994,12 +4003,12 @@ private fun DrawScope.drawSceneTouchOverlay(
                     val h1 = touchHash01(pt.createdAtNanos, 50 + i * 3)
                     val h2 = touchHash01(pt.createdAtNanos, 51 + i * 3)
                     val h3 = touchHash01(pt.createdAtNanos, 52 + i * 3)
-                    val swirlAngle = h1 * 6.283f + ageSec * (2.6f + h2 * 2.2f)
-                    val swirlR = minDim * (0.02f + easeOut * (0.06f + h3 * 0.06f))
-                    val sx = px + ageSec * w * (0.07f + h2 * 0.08f) + cos(swirlAngle) * swirlR
-                    val sy = py + sin(swirlAngle) * swirlR * 0.65f - ageSec * h * 0.02f
-                    val r = 2.0f + h3 * 2.6f
-                    val alpha = (0.85f * fade).coerceIn(0f, 0.9f)
+                    val swirlAngle = h1 * 6.283f + ageSec * (2.5f + h2 * 2.1f)
+                    val swirlR = touchDim * (0.022f + easeOut * (0.065f + h3 * 0.065f))
+                    val sx = px + ageSec * w * (0.062f + h2 * 0.070f) + cos(swirlAngle) * swirlR
+                    val sy = py + sin(swirlAngle) * swirlR * 0.65f - ageSec * h * 0.018f
+                    val r = (2.4f + h3 * 3.0f) * dp
+                    val alpha = (0.88f * fade).coerceIn(0f, 0.92f)
                     drawCircle(
                         color = Color(0xFFF0FAFF).copy(alpha = alpha),
                         radius = r,
@@ -4007,19 +4016,19 @@ private fun DrawScope.drawSceneTouchOverlay(
                     )
                     // Crisp ice-crystal cross glint on larger flakes
                     if (i % 2 == 0) {
-                        val arm = r * 2.1f
+                        val arm = r * 2.15f
                         drawLine(
-                            color = Color(0xFFD3EEFF).copy(alpha = alpha * 0.72f),
+                            color = Color(0xFFD3EEFF).copy(alpha = alpha * 0.76f),
                             start = Offset(sx - arm, sy),
                             end = Offset(sx + arm, sy),
-                            strokeWidth = 1.2f,
+                            strokeWidth = 1.0f * dp,
                             cap = StrokeCap.Round
                         )
                         drawLine(
-                            color = Color(0xFFD3EEFF).copy(alpha = alpha * 0.72f),
+                            color = Color(0xFFD3EEFF).copy(alpha = alpha * 0.76f),
                             start = Offset(sx, sy - arm),
                             end = Offset(sx, sy + arm),
-                            strokeWidth = 1.2f,
+                            strokeWidth = 1.0f * dp,
                             cap = StrokeCap.Round
                         )
                     }
@@ -4033,25 +4042,25 @@ private fun DrawScope.drawSceneTouchOverlay(
                     val h2 = touchHash01(pt.createdAtNanos, 61 + i * 3)
                     val h3 = touchHash01(pt.createdAtNanos, 62 + i * 3)
                     val angle = h1 * 6.283f
-                    val drift = minDim * (0.03f + easeOut * (0.07f + h2 * 0.07f))
+                    val drift = touchDim * (0.032f + easeOut * (0.075f + h2 * 0.075f))
                     val bx = px + cos(angle) * drift
-                    val by = py + sin(angle) * drift - ageSec * h * 0.03f
-                    val orbR = minDim * (0.018f + h3 * 0.026f) * (0.7f + 0.45f * easeOut)
+                    val by = py + sin(angle) * drift - ageSec * h * 0.026f
+                    val orbR = touchDim * (0.024f + h3 * 0.032f) * (0.72f + 0.45f * easeOut)
                     val bokehColor = when (i) {
                         0 -> Color(0xFF4CF2FF)
                         1 -> Color(0xFFFF5E9C)
                         else -> Color(0xFFFFC068)
                     }
                     drawCircle(
-                        color = bokehColor.copy(alpha = (0.20f * fade).coerceIn(0f, 0.28f)),
+                        color = bokehColor.copy(alpha = (0.22f * fade).coerceIn(0f, 0.30f)),
                         radius = orbR,
                         center = Offset(bx, by)
                     )
                     drawCircle(
-                        color = bokehColor.copy(alpha = (0.58f * fade).coerceIn(0f, 0.65f)),
+                        color = bokehColor.copy(alpha = (0.62f * fade).coerceIn(0f, 0.70f)),
                         radius = orbR,
                         center = Offset(bx, by),
-                        style = Stroke(width = 1.5f)
+                        style = Stroke(width = 1.25f * dp)
                     )
                 }
             }
@@ -4062,16 +4071,16 @@ private fun DrawScope.drawSceneTouchOverlay(
                     val h1 = touchHash01(pt.createdAtNanos, 70 + i * 3)
                     val h2 = touchHash01(pt.createdAtNanos, 71 + i * 3)
                     val h3 = touchHash01(pt.createdAtNanos, 72 + i * 3)
-                    val travelLeft = ageSec * w * (0.22f + h1 * 0.16f)
-                    val sy = py + (h2 - 0.5f) * minDim * 0.09f
+                    val travelLeft = ageSec * w * (0.20f + h1 * 0.14f)
+                    val sy = py + (h2 - 0.5f) * touchDim * 0.095f
                     val headX = px - travelLeft
-                    val streakLen = minDim * (0.08f + h3 * 0.12f) * (1f - normAge * 0.4f)
+                    val streakLen = touchDim * (0.10f + h3 * 0.14f) * (1f - normAge * 0.35f)
                     val tint = if (i % 2 == 0) Color(0xFFFFCA73) else Color(0xFFFF9B4A)
                     drawLine(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                tint.copy(alpha = 0.85f * fade),
-                                tint.copy(alpha = 0.35f * fade),
+                                tint.copy(alpha = 0.88f * fade),
+                                tint.copy(alpha = 0.38f * fade),
                                 Color.Transparent
                             ),
                             startX = headX,
@@ -4079,7 +4088,7 @@ private fun DrawScope.drawSceneTouchOverlay(
                         ),
                         start = Offset(headX, sy),
                         end = Offset(headX + streakLen, sy),
-                        strokeWidth = (2.2f + h3 * 2.4f) * (1f - normAge * 0.4f),
+                        strokeWidth = (2.2f + h3 * 2.4f) * dp * (1f - normAge * 0.35f),
                         cap = StrokeCap.Round
                     )
                 }
@@ -4089,49 +4098,49 @@ private fun DrawScope.drawSceneTouchOverlay(
                 // Silky expanding champagne-pearl halo rings & warm frosted veil bloom
                 drawGlowingOrb(
                     center = Offset(px, py),
-                    radius = minDim * (0.09f + easeOut * 0.14f),
+                    radius = touchDim * (0.095f + easeOut * 0.15f),
                     color = Color(0xFFFFE7D4),
-                    alpha = 0.24f * fade
+                    alpha = 0.25f * fade
                 )
                 for (ring in 0..1) {
                     val ringAge = (normAge - ring * 0.16f).coerceIn(0f, 1f)
                     if (ringAge <= 0f) continue
-                    val ringFade = (1f - ringAge).pow(1.4f)
-                    val r = minDim * (0.03f + (1f - (1f - ringAge).pow(2f)) * (0.17f + ring * 0.06f))
+                    val ringFade = (1f - ringAge).pow(1.30f)
+                    val r = touchDim * (0.032f + (1f - (1f - ringAge).pow(2f)) * (0.18f + ring * 0.06f))
                     drawCircle(
-                        color = Color(0xFFFFEFE2).copy(alpha = (0.46f * ringFade).coerceIn(0f, 0.52f)),
+                        color = Color(0xFFFFEFE2).copy(alpha = (0.48f * ringFade).coerceIn(0f, 0.56f)),
                         radius = r,
                         center = Offset(px, py),
-                        style = Stroke(width = (2.4f - ringAge * 1.4f).coerceAtLeast(0.8f))
+                        style = Stroke(width = ((1.9f - ringAge * 1.0f) * dp).coerceAtLeast(0.7f * dp))
                     )
                 }
             }
 
             Soundscape.DARK_NOISE -> {
                 // Luminous orchid-violet cosmic eclipse flare & orbiting stardust motes
-                val ringR = minDim * (0.03f + easeOut * 0.15f)
+                val ringR = touchDim * (0.032f + easeOut * 0.16f)
                 drawGlowingOrb(
                     center = Offset(px, py),
                     radius = ringR * 1.25f,
                     color = Color(0xFF9C72FF),
-                    alpha = 0.22f * fade
+                    alpha = 0.24f * fade
                 )
                 drawCircle(
-                    color = Color(0xFFC9A8FF).copy(alpha = (0.46f * fade).coerceIn(0f, 0.52f)),
+                    color = Color(0xFFC9A8FF).copy(alpha = (0.50f * fade).coerceIn(0f, 0.58f)),
                     radius = ringR,
                     center = Offset(px, py),
-                    style = Stroke(width = (2.0f - normAge * 1.2f).coerceAtLeast(0.7f))
+                    style = Stroke(width = ((1.7f - normAge * 0.9f) * dp).coerceAtLeast(0.65f * dp))
                 )
                 for (i in 0 until 4) {
                     val h1 = touchHash01(pt.createdAtNanos, 80 + i * 2)
                     val h2 = touchHash01(pt.createdAtNanos, 81 + i * 2)
                     val orbitAngle = h1 * 6.283f + ageSec * (1.2f + h2 * 1.4f)
-                    val orbitR = minDim * (0.03f + easeOut * (0.09f + h2 * 0.08f))
+                    val orbitR = touchDim * (0.034f + easeOut * (0.095f + h2 * 0.085f))
                     val mx = px + cos(orbitAngle) * orbitR
                     val my = py + sin(orbitAngle) * orbitR
                     drawCircle(
-                        color = Color(0xFFEBD9FF).copy(alpha = (0.76f * fade).coerceIn(0f, 0.82f)),
-                        radius = 1.6f + h1 * 1.8f,
+                        color = Color(0xFFEBD9FF).copy(alpha = (0.80f * fade).coerceIn(0f, 0.86f)),
+                        radius = (1.9f + h1 * 2.0f) * dp,
                         center = Offset(mx, my)
                     )
                 }
@@ -4142,21 +4151,21 @@ private fun DrawScope.drawSceneTouchOverlay(
                 for (ring in 0..2) {
                     val ringAge = (normAge - ring * 0.13f).coerceIn(0f, 1f)
                     if (ringAge <= 0f) continue
-                    val ringFade = (1f - ringAge).pow(1.35f)
-                    val r = minDim * (0.025f + (1f - (1f - ringAge).pow(2f)) * (0.16f + ring * 0.055f)) * (0.85f + strength * 0.28f)
+                    val ringFade = (1f - ringAge).pow(1.25f)
+                    val r = touchDim * (0.028f + (1f - (1f - ringAge).pow(2f)) * (0.17f + ring * 0.058f)) * (0.85f + strength * 0.28f)
                     val ringColor = if (ring % 2 == 0) Color(0xFFF7D794) else Color(0xFFE5A97C)
                     drawCircle(
-                        color = ringColor.copy(alpha = (0.58f * ringFade).coerceIn(0f, 0.65f)),
+                        color = ringColor.copy(alpha = (0.62f * ringFade).coerceIn(0f, 0.70f)),
                         radius = r,
                         center = Offset(px, py),
-                        style = Stroke(width = (2.6f - ringAge * 1.6f).coerceAtLeast(0.8f))
+                        style = Stroke(width = ((2.1f - ringAge * 1.2f) * dp).coerceAtLeast(0.75f * dp))
                     )
                 }
                 drawGlowingOrb(
                     center = Offset(px, py),
-                    radius = minDim * (0.06f + easeOut * 0.07f),
+                    radius = touchDim * (0.065f + easeOut * 0.075f),
                     color = Color(0xFFF8DF9F),
-                    alpha = 0.22f * fade
+                    alpha = 0.24f * fade
                 )
             }
         }
